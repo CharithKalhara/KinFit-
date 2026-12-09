@@ -19,13 +19,35 @@ workflows:
       - name: Install Flutter dependencies
         script: flutter pub get
       - name: Build unsigned iOS app
-        script: flutter build ios --release --no-codesign
+        script: |
+          set -euo pipefail
+
+          # Generate Flutter's iOS build settings and plugin registrants first.
+          flutter build ios --release --no-codesign --config-only
+          cd "$CM_BUILD_DIR/ios"
+          pod install
+
+          # Build the device app directly so Xcode cannot start a signing/export flow.
+          mkdir -p /tmp/xcodebuild_logs
+          xcodebuild \
+            -workspace Runner.xcworkspace \
+            -scheme Runner \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$CM_BUILD_DIR/build/ios/derived" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tee /tmp/xcodebuild_logs/kinfit-unsigned.log
       - name: Package unsigned IPA
         script: |
           set -euo pipefail
 
           APP_PATH=""
-          for candidate in "$CM_BUILD_DIR"/build/ios/iphoneos/*.app; do
+          for candidate in \
+            "$CM_BUILD_DIR"/build/ios/derived/Build/Products/Release-iphoneos/*.app \
+            "$CM_BUILD_DIR"/build/ios/iphoneos/*.app; do
             if [ -d "$candidate" ]; then
               APP_PATH="$candidate"
               break
@@ -54,5 +76,6 @@ workflows:
           echo "Created unsigned IPA: $IPA_PATH"
     artifacts:
       - build/ios/ipa/kinfit-unsigned.ipa
+      - build/ios/derived/Build/Products/Release-iphoneos/**/*.app
       - build/ios/iphoneos/**/*.app
       - /tmp/xcodebuild_logs/*.log

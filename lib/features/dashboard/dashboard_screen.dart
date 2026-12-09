@@ -22,12 +22,14 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
   UserMode _mode = UserMode.general;
   int _tab = 0;
+  late Future<List<WorkoutRecord>> _workoutHistory;
   ModalRoute<dynamic>? _route;
   bool? _nativeTabBarVisible;
 
   @override
   void initState() {
     super.initState();
+    _workoutHistory = WorkoutHistory.read();
     _loadMode();
     if (defaultTargetPlatform == TargetPlatform.iOS) {
       nativeTabChannel.setMethodCallHandler((call) async {
@@ -54,7 +56,14 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
   void didPushNext() => _setNativeTabBarVisible(false);
 
   @override
-  void didPopNext() => _setNativeTabBarVisible(true);
+  void didPopNext() {
+    _setNativeTabBarVisible(true);
+    _refreshWorkoutHistory();
+  }
+
+  void _refreshWorkoutHistory() {
+    if (mounted) setState(() => _workoutHistory = WorkoutHistory.read());
+  }
 
   void _setNativeTabBarVisible(bool visible) {
     if (defaultTargetPlatform != TargetPlatform.iOS ||
@@ -220,6 +229,8 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
       const SizedBox(height: 20),
       _modeCard(),
       const SizedBox(height: 24),
+      _activityStats(),
+      const SizedBox(height: 24),
       if (_mode == UserMode.supportive) ...[
         _checkinCard(context),
         const SizedBox(height: 12),
@@ -245,6 +256,138 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
       const SizedBox(height: 13),
       _privacyNote(),
     ],
+  );
+
+  Widget _activityStats() => FutureBuilder<List<WorkoutRecord>>(
+    future: _workoutHistory,
+    builder: (context, snapshot) {
+      if (snapshot.connectionState == ConnectionState.waiting &&
+          !snapshot.hasData) {
+        return const SizedBox.shrink();
+      }
+      final records = snapshot.data ?? const <WorkoutRecord>[];
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      final weekStart = today.subtract(Duration(days: today.weekday - 1));
+      final dated = records
+          .map(
+            (record) => (
+              record: record,
+              date: DateTime.tryParse(record.date)?.toLocal(),
+            ),
+          )
+          .where((entry) => entry.date != null)
+          .toList();
+      final thisWeek = dated.where((entry) {
+        final day = DateTime(
+          entry.date!.year,
+          entry.date!.month,
+          entry.date!.day,
+        );
+        return !day.isBefore(weekStart) &&
+            day.isBefore(weekStart.add(const Duration(days: 7)));
+      }).toList();
+      final activeDays = dated
+          .map(
+            (entry) =>
+                DateTime(entry.date!.year, entry.date!.month, entry.date!.day),
+          )
+          .toSet();
+      var streak = 0;
+      var streakDay = activeDays.contains(today)
+          ? today
+          : today.subtract(const Duration(days: 1));
+      while (activeDays.contains(streakDay)) {
+        streak++;
+        streakDay = streakDay.subtract(const Duration(days: 1));
+      }
+      final sessions = thisWeek.length;
+      final reps = thisWeek.fold<int>(
+        0,
+        (total, entry) => total + entry.record.repetitions,
+      );
+      final seconds = thisWeek.fold<int>(
+        0,
+        (total, entry) => total + entry.record.seconds,
+      );
+      final activeTime = seconds < 60
+          ? '${seconds}s'
+          : seconds < 3600
+          ? '${seconds ~/ 60}m'
+          : '${seconds ~/ 3600}h ${(seconds % 3600) ~/ 60}m';
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SectionTitle('Your activity'),
+          const SizedBox(height: 12),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final columns = constraints.maxWidth >= 560 ? 4 : 2;
+              final gap = 10.0;
+              final width =
+                  (constraints.maxWidth - gap * (columns - 1)) / columns;
+              final metrics = [
+                ('Sessions', '$sessions', Icons.fitness_center_rounded),
+                ('Repetitions', '$reps', Icons.repeat_rounded),
+                ('Active time', activeTime, Icons.timer_outlined),
+                ('Day streak', '$streak', Icons.local_fire_department_outlined),
+              ];
+              return Wrap(
+                spacing: gap,
+                runSpacing: gap,
+                children: [
+                  for (final metric in metrics)
+                    SizedBox(
+                      width: width,
+                      child: _statCard(metric.$1, metric.$2, metric.$3),
+                    ),
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: 7),
+          Text(
+            'This week',
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: KinfitColors.muted),
+          ),
+        ],
+      );
+    },
+  );
+
+  Widget _statCard(String label, String value, IconData icon) => Container(
+    padding: const EdgeInsets.all(13),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(17),
+      border: Border.all(color: KinfitColors.line),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        KinfitIcon(icon, color: KinfitColors.green, size: 20),
+        const SizedBox(height: 9),
+        Text(
+          value,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(
+            context,
+          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(
+            context,
+          ).textTheme.labelMedium?.copyWith(color: KinfitColors.muted),
+        ),
+      ],
+    ),
   );
 
   Widget _modeCard() => Container(
