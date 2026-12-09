@@ -11,6 +11,7 @@ import '../../app/native_tab_navigation.dart';
 import '../../app/theme.dart';
 import '../../core/widgets/kinfit_widgets.dart';
 import '../exercises/exercise.dart';
+import '../exercises/exercise_illustration.dart';
 import '../workout/workout_history.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -599,13 +600,18 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
                 color: const Color(0xFFEAF2ED),
                 borderRadius: BorderRadius.circular(15),
               ),
-              child: KinfitIcon(
-                exercise.icon,
-                color: KinfitColors.green,
-                size: 31,
-                iosSymbol: exercise.iosSymbol,
-                semanticLabel: exercise.name,
-              ),
+              child: Theme.of(context).platform == TargetPlatform.iOS
+                  ? Semantics(
+                      label: exercise.name,
+                      image: true,
+                      child: ExerciseIllustration(exerciseId: exercise.id),
+                    )
+                  : KinfitIcon(
+                      exercise.icon,
+                      color: KinfitColors.green,
+                      size: 31,
+                      semanticLabel: exercise.name,
+                    ),
             ),
             const SizedBox(width: 13),
             Expanded(
