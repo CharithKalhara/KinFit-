@@ -89,7 +89,7 @@ private final class KinfitNativeTabBar: NSObject, UITabBarDelegate {
       tabBar.leadingAnchor.constraint(equalTo: rootView.leadingAnchor),
       tabBar.trailingAnchor.constraint(equalTo: rootView.trailingAnchor),
       tabBar.bottomAnchor.constraint(equalTo: rootView.bottomAnchor),
-      tabBarTopConstraint!,
+      tabBarTopConstraint,
     ])
 
     tabChannel.setMethodCallHandler { [weak self] call, result in
