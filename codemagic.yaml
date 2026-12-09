@@ -10,6 +10,7 @@ workflows:
         - pattern: main
           include: true
           source: true
+      cancel_previous_builds: true
     environment:
       flutter: stable
       xcode: latest
@@ -23,16 +24,35 @@ workflows:
         script: |
           set -euo pipefail
 
-          APP_PATH="$(find build/ios/iphoneos -maxdepth 1 -type d -name '*.app' -print -quit)"
+          APP_PATH=""
+          for candidate in "$CM_BUILD_DIR"/build/ios/iphoneos/*.app; do
+            if [ -d "$candidate" ]; then
+              APP_PATH="$candidate"
+              break
+            fi
+          done
           if [ -z "$APP_PATH" ]; then
             echo "No iOS .app bundle found under build/ios/iphoneos"
             exit 1
           fi
 
-          mkdir -p build/ios/unsigned-package/Payload build/ios/ipa
-          cp -R "$APP_PATH" build/ios/unsigned-package/Payload/
-          (cd build/ios/unsigned-package && /usr/bin/zip -qry -X "$CM_BUILD_DIR/build/ios/ipa/kinfit-unsigned.ipa" Payload)
+          PACKAGE_DIR="$CM_BUILD_DIR/build/ios/unsigned-package"
+          IPA_PATH="$CM_BUILD_DIR/build/ios/ipa/kinfit-unsigned.ipa"
+          mkdir -p "$PACKAGE_DIR/Payload" "$(dirname "$IPA_PATH")"
+          cp -R "$APP_PATH" "$PACKAGE_DIR/Payload/"
+          (cd "$PACKAGE_DIR" && /usr/bin/zip -qry -X "$IPA_PATH" Payload)
+
+          if [ ! -s "$IPA_PATH" ]; then
+            echo "IPA packaging did not create $IPA_PATH"
+            exit 1
+          fi
+          /usr/bin/unzip -t "$IPA_PATH"
+          if ! /usr/bin/unzip -Z1 "$IPA_PATH" | /usr/bin/grep -Eq '^Payload/[^/]+\.app/Info\.plist$'; then
+            echo "IPA archive does not contain an app bundle Info.plist"
+            exit 1
+          fi
+          echo "Created unsigned IPA: $IPA_PATH"
     artifacts:
-      - build/ios/ipa/*.ipa
+      - build/ios/ipa/kinfit-unsigned.ipa
       - build/ios/iphoneos/**/*.app
       - /tmp/xcodebuild_logs/*.log
