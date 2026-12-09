@@ -1,0 +1,121 @@
+import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:camera/camera.dart';
+import 'package:mediapipe_vision/mediapipe_vision.dart';
+
+class PosePoint {
+  const PosePoint(this.x, this.y, this.confidence);
+  final double x;
+  final double y;
+  final double confidence;
+}
+
+class PoseFrame {
+  const PoseFrame(this.points, this.confidence);
+  final List<PosePoint> points;
+  final double confidence;
+}
+
+/// Owns the MediaPipe task and camera-frame conversion. Input frames stay on
+/// device; only normalized landmarks are emitted to the workout layer.
+class PoseDetectionService {
+  PoseLandmarker? _landmarker;
+  StreamSubscription<PoseLandmarkerResult>? _subscription;
+  final _frames = StreamController<PoseFrame?>.broadcast();
+  Stream<PoseFrame?> get frames => _frames.stream;
+  final Stopwatch _clock = Stopwatch();
+  int _lastTimestamp = -1;
+  int _lastFrameUs = 0;
+  bool _disposed = false;
+
+  Future<void> initialize() async {
+    _landmarker = await PoseLandmarker.create(PoseLandmarkerOptions(
+      model: VisionModels.poseLandmarker,
+      runningMode: RunningMode.liveStream,
+      numPoses: 1,
+      minPoseDetectionConfidence: .55,
+      minPosePresenceConfidence: .55,
+      minTrackingConfidence: .55,
+    ));
+    _subscription = _landmarker!.results.listen(_onResult, onError: (Object _) {
+      if (!_disposed) _frames.add(null);
+    });
+    _clock.start();
+  }
+
+  void addCameraFrame(CameraImage image, int rotationDegrees) {
+    final task = _landmarker;
+    if (task == null || _disposed) return;
+    final nowUs = DateTime.now().microsecondsSinceEpoch;
+    if (nowUs - _lastFrameUs < 80000) return; // Cap inference input at 12.5 FPS.
+    _lastFrameUs = nowUs;
+    final timestamp = _clock.elapsedMilliseconds;
+    _lastTimestamp = timestamp > _lastTimestamp ? timestamp : _lastTimestamp + 1;
+    final rgba = _toRgba(image);
+    if (rgba == null) {
+      _frames.add(null);
+      return;
+    }
+    task.detectAsync(VisionImage.fromPixels(pixels: rgba, width: image.width,
+      height: image.height, format: VisionPixelFormat.rgba),
+      timestampMilliseconds: _lastTimestamp, rotationDegrees: rotationDegrees);
+  }
+
+  void _onResult(PoseLandmarkerResult result) {
+    if (result.poseLandmarks.isEmpty) {
+      _frames.add(null);
+      return;
+    }
+    final points = result.poseLandmarks.first.map((p) => PosePoint(p.x, p.y, p.visibility ?? 0)).toList(growable: false);
+    final relevant = [11, 12, 23, 24, 25, 26, 27, 28];
+    final confidence = relevant.map((i) => points[i].confidence).reduce((a, b) => a + b) / relevant.length;
+    _frames.add(PoseFrame(points, confidence));
+  }
+
+  Uint8List? _toRgba(CameraImage image) {
+    if (image.format.group == ImageFormatGroup.bgra8888 && image.planes.isNotEmpty) {
+      final plane = image.planes.first;
+      final out = Uint8List(image.width * image.height * 4);
+      for (var y = 0; y < image.height; y++) {
+        for (var x = 0; x < image.width; x++) {
+          final source = y * plane.bytesPerRow + x * 4;
+          final target = (y * image.width + x) * 4;
+          out[target] = plane.bytes[source + 2];
+          out[target + 1] = plane.bytes[source + 1];
+          out[target + 2] = plane.bytes[source];
+          out[target + 3] = 255;
+        }
+      }
+      return out;
+    }
+    if (image.format.group != ImageFormatGroup.yuv420 || image.planes.length < 3) return null;
+    final yPlane = image.planes[0], uPlane = image.planes[1], vPlane = image.planes[2];
+    final out = Uint8List(image.width * image.height * 4);
+    for (var y = 0; y < image.height; y++) {
+      for (var x = 0; x < image.width; x++) {
+        final yp = y * yPlane.bytesPerRow + x;
+        final uvX = x ~/ 2, uvY = y ~/ 2;
+        final up = uvY * uPlane.bytesPerRow + uvX * uPlane.bytesPerPixel!;
+        final vp = uvY * vPlane.bytesPerRow + uvX * vPlane.bytesPerPixel!;
+        final yy = yPlane.bytes[yp].toDouble();
+        final u = uPlane.bytes[up].toDouble() - 128;
+        final v = vPlane.bytes[vp].toDouble() - 128;
+        final i = (y * image.width + x) * 4;
+        out[i] = (yy + 1.402 * v).round().clamp(0, 255);
+        out[i + 1] = (yy - .344136 * u - .714136 * v).round().clamp(0, 255);
+        out[i + 2] = (yy + 1.772 * u).round().clamp(0, 255);
+        out[i + 3] = 255;
+      }
+    }
+    return out;
+  }
+
+  Future<void> dispose() async {
+    if (_disposed) return;
+    _disposed = true;
+    await _subscription?.cancel();
+    await _landmarker?.dispose();
+    await _frames.close();
+  }
+}

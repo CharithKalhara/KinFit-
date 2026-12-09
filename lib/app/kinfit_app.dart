@@ -1,0 +1,53 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import 'app_settings.dart';
+import '../features/dashboard/dashboard_screen.dart';
+import '../features/authentication/auth_screen.dart';
+import '../features/exercises/exercise.dart';
+import '../features/exercises/exercise_detail_screen.dart';
+import '../features/health/chair_stand_test_screen.dart';
+import '../features/health/health_check_screen.dart';
+import '../features/profile/profile_screen.dart';
+import '../features/onboarding/onboarding_screen.dart';
+import '../features/workout/workout_screen.dart';
+import 'theme.dart';
+
+final _router = GoRouter(
+  initialLocation: '/',
+  routes: [
+    GoRoute(path: '/', builder: (context, state) => const StartGate()),
+    GoRoute(path: '/onboarding', builder: (context, state) => const OnboardingScreen()),
+    GoRoute(path: '/home', builder: (context, state) => const DashboardScreen()),
+    GoRoute(path: '/exercise/:id', builder: (context, state) {
+      final exercise = exercises.firstWhere((item) => item.id == state.pathParameters['id']);
+      return ExerciseDetailScreen(exercise: exercise);
+    }),
+    GoRoute(path: '/workout/:id', builder: (context, state) {
+      final exercise = exercises.firstWhere((item) => item.id == state.pathParameters['id']);
+      return WorkoutScreen(exercise: exercise);
+    }),
+    GoRoute(path: '/check-in', builder: (context, state) => const HealthCheckScreen()),
+    GoRoute(path: '/chair-stand-test', builder: (context, state) => const ChairStandTestScreen()),
+    GoRoute(path: '/profile', builder: (context, state) => const ProfileScreen()),
+    GoRoute(path: '/auth/login', builder: (context, state) => const AuthScreen(page: AuthPage.login)),
+    GoRoute(path: '/auth/register', builder: (context, state) => const AuthScreen(page: AuthPage.register)),
+    GoRoute(path: '/auth/reset', builder: (context, state) => const AuthScreen(page: AuthPage.reset)),
+  ],
+);
+
+class KinfitApp extends StatelessWidget {
+  const KinfitApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => MaterialApp.router(
+        title: 'Kinfit',
+        debugShowCheckedModeBanner: false,
+        theme: kinfitTheme,
+        routerConfig: _router,
+        builder: (context, child) => AnimatedBuilder(animation: appSettings, builder: (context, _) {
+          final media = MediaQuery.of(context);
+          return MediaQuery(data: media.copyWith(textScaler: TextScaler.linear(appSettings.largeText ? 1.18 : 1)), child: child ?? const SizedBox.shrink());
+        }),
+      );
+}
