@@ -164,7 +164,7 @@ private final class KinfitNativeTabBar: NSObject, UITabBarDelegate {
       )
       let configuration = UIImage.SymbolConfiguration(
         pointSize: pointSize,
-        weight: .regular
+        weight: .medium
       )
       let source = UIImage(systemName: name, withConfiguration: configuration)
         ?? UIImage(
@@ -177,7 +177,13 @@ private final class KinfitNativeTabBar: NSObject, UITabBarDelegate {
         return
       }
 
-      let renderer = UIGraphicsImageRenderer(size: CGSize(width: pointSize, height: pointSize))
+      let rendererFormat = UIGraphicsImageRendererFormat()
+      rendererFormat.scale = 4
+      rendererFormat.opaque = false
+      let renderer = UIGraphicsImageRenderer(
+        size: CGSize(width: pointSize, height: pointSize),
+        format: rendererFormat
+      )
       let data = renderer.image { _ in
         let size = symbol.size
         let scale = min(pointSize / size.width, pointSize / size.height)
