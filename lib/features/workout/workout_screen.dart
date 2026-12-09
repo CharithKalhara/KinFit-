@@ -676,6 +676,8 @@ class _WorkoutScreenState extends State<WorkoutScreen>
                   style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                    height: 1.25,
                   ),
                 ),
               ),

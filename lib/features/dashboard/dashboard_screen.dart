@@ -541,26 +541,23 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: const Column(
+                child: Column(
                   children: [
-                    KinfitIcon(
+                    const KinfitIcon(
                       Icons.insights_rounded,
                       color: KinfitColors.green,
                       size: 42,
                     ),
-                    SizedBox(height: 12),
+                    const SizedBox(height: 12),
                     Text(
                       'Your progress starts here',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 17,
-                      ),
+                      style: Theme.of(context).textTheme.titleMedium,
                     ),
-                    SizedBox(height: 6),
+                    const SizedBox(height: 6),
                     Text(
                       'Complete a monitored session and it will appear here. Workout records stay on this device.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: KinfitColors.muted),
+                      style: Theme.of(context).textTheme.bodyMedium,
                     ),
                   ],
                 ),

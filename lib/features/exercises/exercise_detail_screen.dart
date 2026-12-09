@@ -89,9 +89,12 @@ class ExerciseDetailScreen extends StatelessWidget {
               color: const Color(0xFFFFF5E9),
               borderRadius: BorderRadius.circular(16),
             ),
-            child: const Text(
+            child: Text(
               'Stop if you feel pain, dizziness, or unusual discomfort. Follow guidance from your healthcare professional.',
-              style: TextStyle(color: KinfitColors.ink, height: 1.4),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: KinfitColors.ink,
+                height: 1.4,
+              ),
             ),
           ),
           const SizedBox(height: 23),
