@@ -29,7 +29,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Future<void> _loadMode() async {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
-    setState(() => _mode = prefs.getString('kinfit.mode') == 'supportive' ? UserMode.supportive : UserMode.general);
+    setState(
+      () => _mode = prefs.getString('kinfit.mode') == 'supportive'
+          ? UserMode.supportive
+          : UserMode.general,
+    );
   }
 
   Future<void> _selectMode(UserMode mode) async {
@@ -38,16 +42,47 @@ class _DashboardScreenState extends State<DashboardScreen> {
     await prefs.setString('kinfit.mode', mode.name);
     if (mode == UserMode.supportive) await appSettings.setLargeText(true);
   }
+
   @override
   Widget build(BuildContext context) {
     final titles = ['Today', 'Move library', 'Your progress', 'Profile'];
     return Scaffold(
-      appBar: AppBar(title: Row(children: [Container(width: 29, height: 29,
-        decoration: BoxDecoration(color: KinfitColors.green, borderRadius: BorderRadius.circular(9)),
-        child: const Icon(Icons.accessibility_new_rounded, color: Colors.white, size: 21)),
-        const SizedBox(width: 9), const Text('kinfit')]), actions: [IconButton(tooltip: 'Profile',
-          onPressed: () => context.push('/profile'), icon: const CircleAvatar(radius: 17, backgroundColor: Color(0xFFE2EAE4),
-            child: Icon(Icons.person_outline, color: KinfitColors.green, size: 20)))]),
+      appBar: AppBar(
+        title: Row(
+          children: [
+            Container(
+              width: 29,
+              height: 29,
+              decoration: BoxDecoration(
+                color: KinfitColors.green,
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: const KinfitIcon(
+                Icons.accessibility_new_rounded,
+                color: Colors.white,
+                size: 21,
+              ),
+            ),
+            const SizedBox(width: 9),
+            const Text('kinfit'),
+          ],
+        ),
+        actions: [
+          IconButton(
+            tooltip: 'Profile',
+            onPressed: () => context.push('/profile'),
+            icon: const CircleAvatar(
+              radius: 17,
+              backgroundColor: Color(0xFFE2EAE4),
+              child: KinfitIcon(
+                Icons.person_outline,
+                color: KinfitColors.green,
+                size: 20,
+              ),
+            ),
+          ),
+        ],
+      ),
       body: _tab == 0 ? _home(context) : _secondary(context, titles[_tab]),
       bottomNavigationBar: Theme.of(context).platform == TargetPlatform.iOS
           ? CupertinoTabBar(
@@ -58,99 +93,512 @@ class _DashboardScreenState extends State<DashboardScreen> {
               backgroundColor: Colors.white,
               iconSize: 21,
               items: const [
-                BottomNavigationBarItem(icon: Icon(CupertinoIcons.house), label: 'Today'),
-                BottomNavigationBarItem(icon: Icon(CupertinoIcons.list_bullet), label: 'Exercises'),
-                BottomNavigationBarItem(icon: Icon(CupertinoIcons.chart_bar), label: 'Progress'),
-                BottomNavigationBarItem(icon: Icon(CupertinoIcons.person), label: 'Profile'),
+                BottomNavigationBarItem(
+                  icon: Icon(CupertinoIcons.house),
+                  activeIcon: Icon(CupertinoIcons.house_fill),
+                  label: 'Today',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(CupertinoIcons.list_bullet),
+                  activeIcon: Icon(CupertinoIcons.list_bullet),
+                  label: 'Exercises',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(CupertinoIcons.chart_bar),
+                  activeIcon: Icon(CupertinoIcons.chart_bar_fill),
+                  label: 'Progress',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(CupertinoIcons.person),
+                  activeIcon: Icon(CupertinoIcons.person_fill),
+                  label: 'Profile',
+                ),
               ],
             )
-          : NavigationBar(height: 68, selectedIndex: _tab, onDestinationSelected: (v) => setState(() => _tab = v),
-              destinations: const [NavigationDestination(icon: Icon(Icons.grid_view_rounded), label: 'Today'),
-                NavigationDestination(icon: Icon(Icons.sports_gymnastics_rounded), label: 'Exercises'),
-                NavigationDestination(icon: Icon(Icons.insights_rounded), label: 'Progress'),
-                NavigationDestination(icon: Icon(Icons.person_outline_rounded), label: 'Profile')]),
+          : NavigationBar(
+              height: 68,
+              selectedIndex: _tab,
+              onDestinationSelected: (v) => setState(() => _tab = v),
+              destinations: const [
+                NavigationDestination(
+                  icon: KinfitIcon(Icons.grid_view_rounded),
+                  label: 'Today',
+                ),
+                NavigationDestination(
+                  icon: KinfitIcon(Icons.sports_gymnastics_rounded),
+                  label: 'Exercises',
+                ),
+                NavigationDestination(
+                  icon: KinfitIcon(Icons.insights_rounded),
+                  label: 'Progress',
+                ),
+                NavigationDestination(
+                  icon: KinfitIcon(Icons.person_outline_rounded),
+                  label: 'Profile',
+                ),
+              ],
+            ),
     );
   }
 
-  Widget _home(BuildContext context) => ListView(padding: const EdgeInsets.fromLTRB(22, 14, 22, 32), children: [
-    Text(_todayLabel, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: KinfitColors.muted, letterSpacing: 1.2, fontWeight: FontWeight.w700)),
-    const SizedBox(height: 8), Text(_mode == UserMode.general ? 'A little movement\na long way.' : 'Let’s move at\nyour own pace.',
-      style: Theme.of(context).textTheme.headlineMedium),
-    const SizedBox(height: 20), _modeCard(), const SizedBox(height: 24),
-    if (_mode == UserMode.supportive) ...[_checkinCard(context), const SizedBox(height: 12), _testCard(context), const SizedBox(height: 25)],
-    SectionTitle('Ready when you are', trailing: TextButton(onPressed: () => setState(() => _tab = 1), child: const Text('See all'))),
-    const SizedBox(height: 12), ...exercises.where((e) => e.modes.contains(_mode)).map((e) => Padding(
-      padding: const EdgeInsets.only(bottom: 11), child: _exerciseTile(context, e))),
-    const SizedBox(height: 13), _privacyNote(),
-  ]);
+  Widget _home(BuildContext context) => ListView(
+    padding: const EdgeInsets.fromLTRB(22, 14, 22, 32),
+    children: [
+      Text(
+        _todayLabel,
+        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+          color: KinfitColors.muted,
+          letterSpacing: 1.2,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      const SizedBox(height: 8),
+      Text(
+        _mode == UserMode.general
+            ? 'A little movement\na long way.'
+            : 'Let’s move at\nyour own pace.',
+        style: Theme.of(context).textTheme.headlineMedium,
+      ),
+      const SizedBox(height: 20),
+      _modeCard(),
+      const SizedBox(height: 24),
+      if (_mode == UserMode.supportive) ...[
+        _checkinCard(context),
+        const SizedBox(height: 12),
+        _testCard(context),
+        const SizedBox(height: 25),
+      ],
+      SectionTitle(
+        'Ready when you are',
+        trailing: TextButton(
+          onPressed: () => setState(() => _tab = 1),
+          child: const Text('See all'),
+        ),
+      ),
+      const SizedBox(height: 12),
+      ...exercises
+          .where((e) => e.modes.contains(_mode))
+          .map(
+            (e) => Padding(
+              padding: const EdgeInsets.only(bottom: 11),
+              child: _exerciseTile(context, e),
+            ),
+          ),
+      const SizedBox(height: 13),
+      _privacyNote(),
+    ],
+  );
 
-  Widget _modeCard() => Container(padding: const EdgeInsets.all(17), decoration: BoxDecoration(color: const Color(0xFF1A382F), borderRadius: BorderRadius.circular(22)),
-    child: Row(children: [Container(width: 44, height: 44, decoration: BoxDecoration(color: Colors.white.withValues(alpha: .1), borderRadius: BorderRadius.circular(14)),
-      child: Icon(_mode == UserMode.general ? Icons.bolt_rounded : Icons.favorite_outline, color: KinfitColors.lime)),
-      const SizedBox(width: 13), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(_mode == UserMode.general ? 'GENERAL FITNESS' : 'SUPPORTED MOVEMENT', style: const TextStyle(color: KinfitColors.lime, fontSize: 10, letterSpacing: 1, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 4), Text(_mode == UserMode.general ? 'Your training space' : 'Comfort comes first', style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700))])),
-      PopupMenuButton<UserMode>(tooltip: 'Change mode', iconColor: Colors.white,
-        onSelected: (value) => unawaited(_selectMode(value)), itemBuilder: (_) => const [
-          PopupMenuItem(value: UserMode.general, child: Text('General fitness')),
-          PopupMenuItem(value: UserMode.supportive, child: Text('Supported movement'))])
-    ]));
+  Widget _modeCard() => Container(
+    padding: const EdgeInsets.all(17),
+    decoration: BoxDecoration(
+      color: const Color(0xFF1A382F),
+      borderRadius: BorderRadius.circular(22),
+    ),
+    child: Row(
+      children: [
+        Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: .1),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: KinfitIcon(
+            _mode == UserMode.general
+                ? Icons.bolt_rounded
+                : Icons.favorite_outline,
+            color: KinfitColors.lime,
+          ),
+        ),
+        const SizedBox(width: 13),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                _mode == UserMode.general
+                    ? 'GENERAL FITNESS'
+                    : 'SUPPORTED MOVEMENT',
+                style: const TextStyle(
+                  color: KinfitColors.lime,
+                  fontSize: 10,
+                  letterSpacing: 1,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                _mode == UserMode.general
+                    ? 'Your training space'
+                    : 'Comfort comes first',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+        PopupMenuButton<UserMode>(
+          tooltip: 'Change mode',
+          iconColor: Colors.white,
+          onSelected: (value) => unawaited(_selectMode(value)),
+          itemBuilder: (_) => const [
+            PopupMenuItem(
+              value: UserMode.general,
+              child: Text('General fitness'),
+            ),
+            PopupMenuItem(
+              value: UserMode.supportive,
+              child: Text('Supported movement'),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
 
   String get _todayLabel {
-    const weekdays = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
-    const months = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
+    const weekdays = [
+      'MONDAY',
+      'TUESDAY',
+      'WEDNESDAY',
+      'THURSDAY',
+      'FRIDAY',
+      'SATURDAY',
+      'SUNDAY',
+    ];
+    const months = [
+      'JANUARY',
+      'FEBRUARY',
+      'MARCH',
+      'APRIL',
+      'MAY',
+      'JUNE',
+      'JULY',
+      'AUGUST',
+      'SEPTEMBER',
+      'OCTOBER',
+      'NOVEMBER',
+      'DECEMBER',
+    ];
     final today = DateTime.now();
     return '${weekdays[today.weekday - 1]}, ${months[today.month - 1]} ${today.day}';
   }
 
-  Widget _checkinCard(BuildContext context) => InkWell(onTap: () => context.push('/check-in'), borderRadius: BorderRadius.circular(20),
-    child: Container(padding: const EdgeInsets.all(17), decoration: BoxDecoration(color: const Color(0xFFFFF5E9), borderRadius: BorderRadius.circular(20)),
-      child: Row(children: [const Icon(Icons.wb_sunny_outlined, color: Color(0xFFAB6C28)), const SizedBox(width: 12),
-        const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('How are you feeling today?', style: TextStyle(fontWeight: FontWeight.w700, color: KinfitColors.ink)),
-          SizedBox(height: 3), Text('A quick check-in before you begin.', style: TextStyle(color: KinfitColors.muted, fontSize: 13))])),
-        const Icon(Icons.arrow_forward_ios_rounded, size: 15, color: Color(0xFFAB6C28))])));
+  Widget _checkinCard(BuildContext context) => InkWell(
+    onTap: () => context.push('/check-in'),
+    borderRadius: BorderRadius.circular(20),
+    child: Container(
+      padding: const EdgeInsets.all(17),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF5E9),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        children: [
+          const KinfitIcon(Icons.wb_sunny_outlined, color: Color(0xFFAB6C28)),
+          const SizedBox(width: 12),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'How are you feeling today?',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: KinfitColors.ink,
+                  ),
+                ),
+                SizedBox(height: 3),
+                Text(
+                  'A quick check-in before you begin.',
+                  style: TextStyle(color: KinfitColors.muted, fontSize: 13),
+                ),
+              ],
+            ),
+          ),
+          const KinfitIcon(
+            Icons.arrow_forward_ios_rounded,
+            size: 15,
+            color: Color(0xFFAB6C28),
+          ),
+        ],
+      ),
+    ),
+  );
 
-  Widget _testCard(BuildContext context) => InkWell(onTap: () => context.push('/chair-stand-test'), borderRadius: BorderRadius.circular(17),
-    child: Container(padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(17), border: Border.all(color: KinfitColors.line)),
-      child: Row(children: [const Icon(Icons.timer_outlined, color: KinfitColors.green), const SizedBox(width: 11), const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('30-second chair stand test', style: TextStyle(fontWeight: FontWeight.w700, color: KinfitColors.ink)), SizedBox(height: 3), Text('A timed activity measurement', style: TextStyle(color: KinfitColors.muted, fontSize: 12))])), const Icon(Icons.chevron_right, color: KinfitColors.green)])));
+  Widget _testCard(BuildContext context) => InkWell(
+    onTap: () => context.push('/chair-stand-test'),
+    borderRadius: BorderRadius.circular(17),
+    child: Container(
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(color: KinfitColors.line),
+      ),
+      child: Row(
+        children: [
+          const KinfitIcon(Icons.timer_outlined, color: KinfitColors.green),
+          const SizedBox(width: 11),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '30-second chair stand test',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: KinfitColors.ink,
+                  ),
+                ),
+                SizedBox(height: 3),
+                Text(
+                  'A timed activity measurement',
+                  style: TextStyle(color: KinfitColors.muted, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+          const KinfitIcon(Icons.chevron_right, color: KinfitColors.green),
+        ],
+      ),
+    ),
+  );
 
-  Widget _exerciseTile(BuildContext context, Exercise exercise) => Material(color: Colors.white, borderRadius: BorderRadius.circular(18),
-    child: InkWell(onTap: () => context.push('/exercise/${exercise.id}'), borderRadius: BorderRadius.circular(18),
-      child: Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(border: Border.all(color: KinfitColors.line), borderRadius: BorderRadius.circular(18)),
-        child: Row(children: [Container(width: 52, height: 52, decoration: BoxDecoration(color: const Color(0xFFEAF2ED), borderRadius: BorderRadius.circular(15)),
-          child: Icon(exercise.icon, color: KinfitColors.green, size: 25)), const SizedBox(width: 13),
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(exercise.name, style: const TextStyle(color: KinfitColors.ink, fontWeight: FontWeight.w700, fontSize: 15)),
-            const SizedBox(height: 4), Text('${exercise.focus}  ·  ${exercise.duration}', style: const TextStyle(color: KinfitColors.muted, fontSize: 12))])),
-          const Icon(Icons.arrow_forward_rounded, color: KinfitColors.green)]))));
+  Widget _exerciseTile(BuildContext context, Exercise exercise) => Material(
+    color: Colors.white,
+    borderRadius: BorderRadius.circular(18),
+    child: InkWell(
+      onTap: () => context.push('/exercise/${exercise.id}'),
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          border: Border.all(color: KinfitColors.line),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(
+                color: const Color(0xFFEAF2ED),
+                borderRadius: BorderRadius.circular(15),
+              ),
+              child: KinfitIcon(
+                exercise.icon,
+                color: KinfitColors.green,
+                size: 25,
+              ),
+            ),
+            const SizedBox(width: 13),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    exercise.name,
+                    style: const TextStyle(
+                      color: KinfitColors.ink,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${exercise.focus}  ·  ${exercise.duration}',
+                    style: const TextStyle(
+                      color: KinfitColors.muted,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const KinfitIcon(
+              Icons.arrow_forward_rounded,
+              color: KinfitColors.green,
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 
-  Widget _privacyNote() => Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
-    child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(Icons.shield_outlined, color: KinfitColors.green, size: 19), SizedBox(width: 10),
-      Expanded(child: Text('Your camera stays on your device. Kinfit is a movement companion, not a medical service.', style: TextStyle(color: KinfitColors.muted, fontSize: 12, height: 1.4)))]));
+  Widget _privacyNote() => Container(
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(16),
+    ),
+    child: const Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        KinfitIcon(Icons.shield_outlined, color: KinfitColors.green, size: 19),
+        SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            'Your camera stays on your device. Kinfit is a movement companion, not a medical service.',
+            style: TextStyle(
+              color: KinfitColors.muted,
+              fontSize: 12,
+              height: 1.4,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 
-  Widget _secondary(BuildContext context, String title) => ListView(padding: const EdgeInsets.all(22), children: [
-    Text(title, style: Theme.of(context).textTheme.headlineSmall), const SizedBox(height: 18),
-    if (_tab == 1) ...exercises.where((e) => e.modes.contains(_mode)).map((e) => Padding(padding: const EdgeInsets.only(bottom: 12), child: _exerciseTile(context, e))),
-    if (_tab == 2) FutureBuilder<List<WorkoutRecord>>(future: WorkoutHistory.read(), builder: (context, snapshot) {
-      final records = snapshot.data ?? [];
-      if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
-      if (records.isEmpty) {
-        return Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)), child: const Column(children: [
-        Icon(Icons.insights_rounded, color: KinfitColors.green, size: 42), SizedBox(height: 12), Text('Your progress starts here', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
-        SizedBox(height: 6), Text('Complete a monitored session and it will appear here. Workout records stay on this device.', textAlign: TextAlign.center, style: TextStyle(color: KinfitColors.muted))]));
-      }
-      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Container(padding: const EdgeInsets.all(17), decoration: BoxDecoration(color: const Color(0xFF1A382F), borderRadius: BorderRadius.circular(19)), child: Row(children: [
-          const Icon(Icons.check_circle_outline, color: KinfitColors.lime, size: 30), const SizedBox(width: 12),
-          Text('${records.length} completed ${records.length == 1 ? 'session' : 'sessions'}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 17))])),
-        const SizedBox(height: 14), ...records.map((record) => Container(margin: const EdgeInsets.only(bottom: 10), padding: const EdgeInsets.all(15),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)), child: Row(children: [
-            const Icon(Icons.sports_gymnastics_rounded, color: KinfitColors.green), const SizedBox(width: 11),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(record.name, style: const TextStyle(fontWeight: FontWeight.w700, color: KinfitColors.ink)),
-              Text(DateTime.tryParse(record.date)?.toLocal().toString().substring(0, 16) ?? record.date, style: const TextStyle(color: KinfitColors.muted, fontSize: 12))])),
-            Text('${record.repetitions} reps\n${record.seconds}s', textAlign: TextAlign.right, style: const TextStyle(color: KinfitColors.green, fontWeight: FontWeight.w700))]))),
-      ]);
-    }),
-    if (_tab == 3) ListTile(leading: const Icon(Icons.person_outline), title: const Text('Profile & settings'), trailing: const Icon(Icons.chevron_right), onTap: () => context.push('/profile')),
-  ]);
+  Widget _secondary(BuildContext context, String title) => ListView(
+    padding: const EdgeInsets.all(22),
+    children: [
+      Text(title, style: Theme.of(context).textTheme.headlineSmall),
+      const SizedBox(height: 18),
+      if (_tab == 1)
+        ...exercises
+            .where((e) => e.modes.contains(_mode))
+            .map(
+              (e) => Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: _exerciseTile(context, e),
+              ),
+            ),
+      if (_tab == 2)
+        FutureBuilder<List<WorkoutRecord>>(
+          future: WorkoutHistory.read(),
+          builder: (context, snapshot) {
+            final records = snapshot.data ?? [];
+            if (snapshot.connectionState == ConnectionState.waiting)
+              return const Center(child: CircularProgressIndicator());
+            if (records.isEmpty) {
+              return Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: const Column(
+                  children: [
+                    KinfitIcon(
+                      Icons.insights_rounded,
+                      color: KinfitColors.green,
+                      size: 42,
+                    ),
+                    SizedBox(height: 12),
+                    Text(
+                      'Your progress starts here',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 17,
+                      ),
+                    ),
+                    SizedBox(height: 6),
+                    Text(
+                      'Complete a monitored session and it will appear here. Workout records stay on this device.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: KinfitColors.muted),
+                    ),
+                  ],
+                ),
+              );
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(17),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF1A382F),
+                    borderRadius: BorderRadius.circular(19),
+                  ),
+                  child: Row(
+                    children: [
+                      const KinfitIcon(
+                        Icons.check_circle_outline,
+                        color: KinfitColors.lime,
+                        size: 30,
+                      ),
+                      const SizedBox(width: 12),
+                      Text(
+                        '${records.length} completed ${records.length == 1 ? 'session' : 'sessions'}',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 17,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+                ...records.map(
+                  (record) => Container(
+                    margin: const EdgeInsets.only(bottom: 10),
+                    padding: const EdgeInsets.all(15),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Row(
+                      children: [
+                        const KinfitIcon(
+                          Icons.sports_gymnastics_rounded,
+                          color: KinfitColors.green,
+                        ),
+                        const SizedBox(width: 11),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                record.name,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  color: KinfitColors.ink,
+                                ),
+                              ),
+                              Text(
+                                DateTime.tryParse(
+                                      record.date,
+                                    )?.toLocal().toString().substring(0, 16) ??
+                                    record.date,
+                                style: const TextStyle(
+                                  color: KinfitColors.muted,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Text(
+                          '${record.repetitions} reps\n${record.seconds}s',
+                          textAlign: TextAlign.right,
+                          style: const TextStyle(
+                            color: KinfitColors.green,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      if (_tab == 3)
+        ListTile(
+          leading: const KinfitIcon(Icons.person_outline),
+          title: const Text('Profile & settings'),
+          trailing: const KinfitIcon(Icons.chevron_right),
+          onTap: () => context.push('/profile'),
+        ),
+    ],
+  );
 }

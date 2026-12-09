@@ -16,7 +16,7 @@ class ChairStandTestScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AppPage(title: 'Chair stand test', child: ListView(padding: const EdgeInsets.fromLTRB(22, 10, 22, 24), children: [
     Container(height: 144, decoration: BoxDecoration(color: const Color(0xFFE3EEE7), borderRadius: BorderRadius.circular(23)),
-      child: const Icon(Icons.chair_alt_rounded, color: KinfitColors.green, size: 74)),
+      child: const KinfitIcon(Icons.chair_alt_rounded, color: KinfitColors.green, size: 74)),
     const SizedBox(height: 20), Text('30-second chair stand test', style: Theme.of(context).textTheme.headlineSmall),
     const SizedBox(height: 8), const Text('This activity measures the number of controlled stands you complete in 30 seconds. It is an activity measurement, not a medical assessment.', style: TextStyle(color: KinfitColors.muted, height: 1.5)),
     const SizedBox(height: 23), const SectionTitle('Before you begin'), const SizedBox(height: 12),

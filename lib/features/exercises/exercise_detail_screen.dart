@@ -13,7 +13,7 @@ class ExerciseDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: const Text('Exercise guide')),
     body: SafeArea(child: ListView(padding: const EdgeInsets.fromLTRB(22, 10, 22, 24), children: [
       Container(height: 170, decoration: BoxDecoration(color: const Color(0xFFE3EEE7), borderRadius: BorderRadius.circular(24)),
-        child: Icon(exercise.icon, size: 72, color: KinfitColors.green)), const SizedBox(height: 20),
+        child: KinfitIcon(exercise.icon, size: 72, color: KinfitColors.green)), const SizedBox(height: 20),
       Text(exercise.name, style: Theme.of(context).textTheme.headlineSmall), const SizedBox(height: 8),
       Text(exercise.description, style: Theme.of(context).textTheme.bodyLarge), const SizedBox(height: 15),
       Row(children: [InfoPill(icon: Icons.accessibility_new, label: exercise.focus), const SizedBox(width: 8), InfoPill(icon: Icons.schedule, label: exercise.duration, color: KinfitColors.muted)]),

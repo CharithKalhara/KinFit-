@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "224079659092",
+    "project_id": "kinfit-c9066",
+    "storage_bucket": "kinfit-c9066.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:224079659092:android:a93e5b407e6b8abee0edc1",
+        "android_client_info": {
+          "package_name": "com.kinfit.kinfit"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDvK-JA2C2Mon3lrk23jKm6cjthifsR9ok"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

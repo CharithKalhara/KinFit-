@@ -13,9 +13,19 @@ development build, not a medical device.
    `dart run mediapipe_core:bundle_models`.
 4. Run `flutter run` on an Android device or emulator. Camera access is asked
    only when a user opens workout preparation.
-5. To connect account screens to a service, run with
-   `--dart-define=API_BASE_URL=https://your-api-host/api/v1`.
 
+## Firebase authentication setup
+
+Firebase email/password sign-in, registration, password reset, and sign-out are
+implemented and configured for project `kinfit-c9066`. The Android and iOS app
+IDs are both `com.kinfit.kinfit`. Platform options are generated in
+`lib/firebase_options.dart`; Android's Google Services config is in
+`android/app/google-services.json`.
+
+In Firebase Console, enable **Authentication > Sign-in method > Email/Password**
+to allow account sign-in and registration. After changing dependencies, run
+`flutter pub get` and launch the app again. Do not add Firebase service-account
+keys to the app repository.
 ## Implemented in this development slice
 
 - Flutter foundation, Material 3 design tokens, Riverpod app scope and GoRouter.
@@ -44,8 +54,8 @@ development build, not a medical device.
 - [x] On-device MediaPipe model bundling and camera inference pipeline
 - [x] Skeleton visualization, confidence gating, movement counting, local history
 - [x] Core movement unit tests
-- [ ] Connect auth client to the actual Spring Boot contract; profile sync and
-  account deletion remain unimplemented
+- [x] Firebase email/password authentication, registration, reset, and sign-out
+- [ ] Implement Firebase profile sync/account deletion
 - [ ] Configurable assessment feedback and separately reviewed stop-state rules
 - [x] Dedicated 30-second chair stand test timer, count, and local result
 - [ ] Skeleton-only playback and user-controlled sharing
@@ -58,12 +68,10 @@ development build, not a medical device.
 
 ## Notes and limits
 
-This repository does not include the Spring Boot service, credentials, or an
-API contract. The auth screens and client are prepared, but requests require an
-`API_BASE_URL` and the service must implement `/auth/login`, `/auth/register`,
-and `/auth/forgot-password`, returning an `accessToken` (and optionally a
-`refreshToken`) for successful login/registration. Account authentication and
-cloud sync have not been verified. Exercise angle thresholds are documented coaching defaults; validate
+
+follow the setup above before account sign-in can connect to project
+`kinfit-c9066`. Profile sync remains unimplemented. Exercise angle thresholds
+are documented coaching defaults; validate
 them with representative device positions before relying on them. The app does
 not make medical or injury-risk determinations. iOS builds require Xcode on
 macOS and cannot be validated from Windows.

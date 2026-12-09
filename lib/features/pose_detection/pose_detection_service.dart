@@ -28,19 +28,26 @@ class PoseDetectionService {
   int _lastTimestamp = -1;
   int _lastFrameUs = 0;
   bool _disposed = false;
+  bool _requireFullBody = true;
 
-  Future<void> initialize() async {
-    _landmarker = await PoseLandmarker.create(PoseLandmarkerOptions(
-      model: VisionModels.poseLandmarker,
-      runningMode: RunningMode.liveStream,
-      numPoses: 1,
-      minPoseDetectionConfidence: .55,
-      minPosePresenceConfidence: .55,
-      minTrackingConfidence: .55,
-    ));
-    _subscription = _landmarker!.results.listen(_onResult, onError: (Object _) {
-      if (!_disposed) _frames.add(null);
-    });
+  Future<void> initialize({bool requireFullBody = true}) async {
+    _requireFullBody = requireFullBody;
+    _landmarker = await PoseLandmarker.create(
+      PoseLandmarkerOptions(
+        model: VisionModels.poseLandmarker,
+        runningMode: RunningMode.liveStream,
+        numPoses: 1,
+        minPoseDetectionConfidence: .55,
+        minPosePresenceConfidence: .55,
+        minTrackingConfidence: .55,
+      ),
+    );
+    _subscription = _landmarker!.results.listen(
+      _onResult,
+      onError: (Object _) {
+        if (!_disposed) _frames.add(null);
+      },
+    );
     _clock.start();
   }
 
@@ -48,38 +55,97 @@ class PoseDetectionService {
     final task = _landmarker;
     if (task == null || _disposed) return;
     final nowUs = DateTime.now().microsecondsSinceEpoch;
-    if (nowUs - _lastFrameUs < 80000) return; // Cap inference input at 12.5 FPS.
+    if (nowUs - _lastFrameUs < 80000)
+      return; // Cap inference input at 12.5 FPS.
     _lastFrameUs = nowUs;
     final timestamp = _clock.elapsedMilliseconds;
-    _lastTimestamp = timestamp > _lastTimestamp ? timestamp : _lastTimestamp + 1;
+    _lastTimestamp = timestamp > _lastTimestamp
+        ? timestamp
+        : _lastTimestamp + 1;
     final rgba = _toRgba(image);
     if (rgba == null) {
       _frames.add(null);
       return;
     }
-    task.detectAsync(VisionImage.fromPixels(pixels: rgba, width: image.width,
-      height: image.height, format: VisionPixelFormat.rgba),
-      timestampMilliseconds: _lastTimestamp, rotationDegrees: rotationDegrees);
+    try {
+      task.detectAsync(
+        VisionImage.fromPixels(
+          pixels: rgba,
+          width: image.width,
+          height: image.height,
+          format: VisionPixelFormat.rgba,
+        ),
+        timestampMilliseconds: _lastTimestamp,
+        rotationDegrees: rotationDegrees,
+      );
+    } on Object {
+      if (!_disposed) _frames.add(null);
+    }
   }
 
   void _onResult(PoseLandmarkerResult result) {
+    if (_disposed) return;
     if (result.poseLandmarks.isEmpty) {
       _frames.add(null);
       return;
     }
-    final points = result.poseLandmarks.first.map((p) => PosePoint(p.x, p.y, p.visibility ?? 0)).toList(growable: false);
-    final relevant = [11, 12, 23, 24, 25, 26, 27, 28];
-    final confidence = relevant.map((i) => points[i].confidence).reduce((a, b) => a + b) / relevant.length;
-    _frames.add(PoseFrame(points, confidence));
+    final points = result.poseLandmarks.first
+        .map((p) => PosePoint(p.x, p.y, p.visibility ?? 0))
+        .toList(growable: false);
+    bool visible(int index) {
+      final point = points[index];
+      return point.confidence >= .45 &&
+          point.x >= 0 &&
+          point.x <= 1 &&
+          point.y >= 0 &&
+          point.y <= 1;
+    }
+
+    double averageConfidence(List<int> indices) =>
+        indices.map((i) => points[i].confidence).reduce((a, b) => a + b) /
+        indices.length;
+
+    if (_requireFullBody) {
+      const required = [11, 12, 23, 24, 25, 26, 27, 28];
+      double averageY(List<int> indices) =>
+          indices.map((i) => points[i].y).reduce((a, b) => a + b) /
+          indices.length;
+      final shouldersY = averageY([11, 12]);
+      final hipsY = averageY([23, 24]);
+      final kneesY = averageY([25, 26]);
+      final anklesY = averageY([27, 28]);
+      final fullBodyVisible =
+          required.every(visible) &&
+          anklesY - shouldersY >= .45 &&
+          hipsY > shouldersY + .03 &&
+          kneesY > hipsY - .05 &&
+          anklesY > kneesY - .05;
+      final confidence = averageConfidence(required);
+      _frames.add(PoseFrame(points, fullBodyVisible ? confidence : 0));
+      return;
+    }
+
+    const arms = [
+      [11, 13, 15],
+      [12, 14, 16],
+    ];
+    final armConfidence = arms
+        .where((side) => side.every(visible))
+        .map(averageConfidence)
+        .fold<double>(0, (best, score) => score > best ? score : best);
+    _frames.add(PoseFrame(points, armConfidence));
   }
 
   Uint8List? _toRgba(CameraImage image) {
-    if (image.format.group == ImageFormatGroup.bgra8888 && image.planes.isNotEmpty) {
+    if (image.format.group == ImageFormatGroup.bgra8888 &&
+        image.planes.isNotEmpty) {
       final plane = image.planes.first;
+      final pixelStride = plane.bytesPerPixel ?? 4;
       final out = Uint8List(image.width * image.height * 4);
       for (var y = 0; y < image.height; y++) {
         for (var x = 0; x < image.width; x++) {
-          final source = y * plane.bytesPerRow + x * 4;
+          final source = y * plane.bytesPerRow + x * pixelStride;
+          if (source + 2 >= plane.bytes.length) return null;
           final target = (y * image.width + x) * 4;
           out[target] = plane.bytes[source + 2];
           out[target + 1] = plane.bytes[source + 1];
@@ -89,15 +155,23 @@ class PoseDetectionService {
       }
       return out;
     }
-    if (image.format.group != ImageFormatGroup.yuv420 || image.planes.length < 3) return null;
-    final yPlane = image.planes[0], uPlane = image.planes[1], vPlane = image.planes[2];
+    if (image.format.group != ImageFormatGroup.yuv420 ||
+        image.planes.length < 3)
+      return null;
+    final yPlane = image.planes[0],
+        uPlane = image.planes[1],
+        vPlane = image.planes[2];
     final out = Uint8List(image.width * image.height * 4);
     for (var y = 0; y < image.height; y++) {
       for (var x = 0; x < image.width; x++) {
         final yp = y * yPlane.bytesPerRow + x;
         final uvX = x ~/ 2, uvY = y ~/ 2;
-        final up = uvY * uPlane.bytesPerRow + uvX * uPlane.bytesPerPixel!;
-        final vp = uvY * vPlane.bytesPerRow + uvX * vPlane.bytesPerPixel!;
+        final up = uvY * uPlane.bytesPerRow + uvX * (uPlane.bytesPerPixel ?? 1);
+        final vp = uvY * vPlane.bytesPerRow + uvX * (vPlane.bytesPerPixel ?? 1);
+        if (yp >= yPlane.bytes.length ||
+            up >= uPlane.bytes.length ||
+            vp >= vPlane.bytes.length)
+          return null;
         final yy = yPlane.bytes[yp].toDouble();
         final u = uPlane.bytes[up].toDouble() - 128;
         final v = vPlane.bytes[vp].toDouble() - 128;

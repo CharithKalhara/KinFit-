@@ -33,7 +33,7 @@ class _HealthCheckScreenState extends State<HealthCheckScreen> {
       onTap: () => setState(() { _condition = answer; _saved = false; }), borderRadius: BorderRadius.circular(16),
       child: Container(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14), decoration: BoxDecoration(color: Colors.white,
         borderRadius: BorderRadius.circular(16), border: Border.all(color: _condition == answer ? KinfitColors.green : KinfitColors.line)),
-        child: Row(children: [Icon(_condition == answer ? Icons.radio_button_checked : Icons.radio_button_unchecked, color: KinfitColors.green), const SizedBox(width: 12), Text(answer, style: const TextStyle(color: KinfitColors.ink, fontWeight: FontWeight.w600))]))))),
+        child: Row(children: [KinfitIcon(_condition == answer ? Icons.radio_button_checked : Icons.radio_button_unchecked, color: KinfitColors.green), const SizedBox(width: 12), Text(answer, style: const TextStyle(color: KinfitColors.ink, fontWeight: FontWeight.w600))]))))),
     // UI-only prompt threshold; this is not a clinically validated cutoff.
     const SizedBox(height: 15), if (_pain >= 7 || _condition == 'Not feeling well') Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: const Color(0xFFFFEFEA), borderRadius: BorderRadius.circular(15)),
       child: const Text('Please follow your healthcare professional’s guidance. Kinfit cannot assess symptoms or advise whether exercise is medically appropriate.', style: TextStyle(color: KinfitColors.ink, height: 1.4))),
