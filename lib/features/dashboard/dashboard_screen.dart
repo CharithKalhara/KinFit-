@@ -1,11 +1,13 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../app/app_settings.dart';
+import '../../app/native_tab_navigation.dart';
 import '../../app/theme.dart';
 import '../../core/widgets/kinfit_widgets.dart';
 import '../exercises/exercise.dart';
@@ -17,13 +19,68 @@ class DashboardScreen extends StatefulWidget {
   State<DashboardScreen> createState() => _DashboardScreenState();
 }
 
-class _DashboardScreenState extends State<DashboardScreen> {
+class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
   UserMode _mode = UserMode.general;
   int _tab = 0;
+  ModalRoute<dynamic>? _route;
+  bool? _nativeTabBarVisible;
+
   @override
   void initState() {
     super.initState();
     _loadMode();
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      nativeTabChannel.setMethodCallHandler((call) async {
+        if (call.method == 'selectTab' && call.arguments is int) {
+          _selectTab(call.arguments as int);
+        }
+      });
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route != _route) {
+      if (_route != null) nativeTabRouteObserver.unsubscribe(this);
+      _route = route;
+      if (route != null) nativeTabRouteObserver.subscribe(this, route);
+    }
+    _setNativeTabBarVisible(true);
+  }
+
+  @override
+  void didPushNext() => _setNativeTabBarVisible(false);
+
+  @override
+  void didPopNext() => _setNativeTabBarVisible(true);
+
+  void _setNativeTabBarVisible(bool visible) {
+    if (defaultTargetPlatform != TargetPlatform.iOS ||
+        _nativeTabBarVisible == visible) {
+      return;
+    }
+    _nativeTabBarVisible = visible;
+    unawaited(nativeTabChannel.invokeMethod<void>('setTabBarVisible', visible));
+  }
+
+  @override
+  void dispose() {
+    nativeTabRouteObserver.unsubscribe(this);
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      nativeTabChannel.setMethodCallHandler(null);
+    }
+    _setNativeTabBarVisible(false);
+    super.dispose();
+  }
+
+  void _selectTab(int index, {bool syncNative = false}) {
+    if (index < 0 || index > 3) return;
+    if (_tab != index) setState(() => _tab = index);
+    if (syncNative && defaultTargetPlatform == TargetPlatform.iOS) {
+      unawaited(nativeTabChannel.invokeMethod<void>('setSelectedTab', index));
+    }
   }
 
   Future<void> _loadMode() async {
@@ -107,27 +164,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
       body: _tab == 0 ? _home(context) : _secondary(context, titles[_tab]),
       bottomNavigationBar: Theme.of(context).platform == TargetPlatform.iOS
-          ? KinfitIOS26TabBar(
-              currentIndex: _tab,
-              onTap: (value) => setState(() => _tab = value),
-              icons: const [
-                CupertinoIcons.house,
-                CupertinoIcons.list_bullet,
-                CupertinoIcons.chart_bar,
-                CupertinoIcons.person,
-              ],
-              selectedIcons: const [
-                CupertinoIcons.house_fill,
-                CupertinoIcons.list_bullet,
-                CupertinoIcons.chart_bar_fill,
-                CupertinoIcons.person_fill,
-              ],
-              labels: const ['Today', 'Exercises', 'Progress', 'Profile'],
-            )
+          ? null
           : NavigationBar(
               height: 68,
               selectedIndex: _tab,
-              onDestinationSelected: (v) => setState(() => _tab = v),
+              onDestinationSelected: (v) => _selectTab(v),
               destinations: const [
                 NavigationDestination(
                   icon: KinfitIcon(Icons.grid_view_rounded),
@@ -181,7 +222,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         'Ready when you are',
         trailing: KinfitTextButton(
           label: 'See all',
-          onPressed: () => setState(() => _tab = 1),
+          onPressed: () => _selectTab(1, syncNative: true),
         ),
       ),
       const SizedBox(height: 12),

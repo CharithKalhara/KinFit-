@@ -12,27 +12,63 @@ import '../features/profile/profile_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/workout/workout_screen.dart';
 import 'theme.dart';
+import 'native_tab_navigation.dart';
 
 final _router = GoRouter(
   initialLocation: '/',
+  observers: [nativeTabRouteObserver],
   routes: [
     GoRoute(path: '/', builder: (context, state) => const StartGate()),
-    GoRoute(path: '/onboarding', builder: (context, state) => const OnboardingScreen()),
-    GoRoute(path: '/home', builder: (context, state) => const DashboardScreen()),
-    GoRoute(path: '/exercise/:id', builder: (context, state) {
-      final exercise = exercises.firstWhere((item) => item.id == state.pathParameters['id']);
-      return ExerciseDetailScreen(exercise: exercise);
-    }),
-    GoRoute(path: '/workout/:id', builder: (context, state) {
-      final exercise = exercises.firstWhere((item) => item.id == state.pathParameters['id']);
-      return WorkoutScreen(exercise: exercise);
-    }),
-    GoRoute(path: '/check-in', builder: (context, state) => const HealthCheckScreen()),
-    GoRoute(path: '/chair-stand-test', builder: (context, state) => const ChairStandTestScreen()),
-    GoRoute(path: '/profile', builder: (context, state) => const ProfileScreen()),
-    GoRoute(path: '/auth/login', builder: (context, state) => const AuthScreen(page: AuthPage.login)),
-    GoRoute(path: '/auth/register', builder: (context, state) => const AuthScreen(page: AuthPage.register)),
-    GoRoute(path: '/auth/reset', builder: (context, state) => const AuthScreen(page: AuthPage.reset)),
+    GoRoute(
+      path: '/onboarding',
+      builder: (context, state) => const OnboardingScreen(),
+    ),
+    GoRoute(
+      path: '/home',
+      builder: (context, state) => const DashboardScreen(),
+    ),
+    GoRoute(
+      path: '/exercise/:id',
+      builder: (context, state) {
+        final exercise = exercises.firstWhere(
+          (item) => item.id == state.pathParameters['id'],
+        );
+        return ExerciseDetailScreen(exercise: exercise);
+      },
+    ),
+    GoRoute(
+      path: '/workout/:id',
+      builder: (context, state) {
+        final exercise = exercises.firstWhere(
+          (item) => item.id == state.pathParameters['id'],
+        );
+        return WorkoutScreen(exercise: exercise);
+      },
+    ),
+    GoRoute(
+      path: '/check-in',
+      builder: (context, state) => const HealthCheckScreen(),
+    ),
+    GoRoute(
+      path: '/chair-stand-test',
+      builder: (context, state) => const ChairStandTestScreen(),
+    ),
+    GoRoute(
+      path: '/profile',
+      builder: (context, state) => const ProfileScreen(),
+    ),
+    GoRoute(
+      path: '/auth/login',
+      builder: (context, state) => const AuthScreen(page: AuthPage.login),
+    ),
+    GoRoute(
+      path: '/auth/register',
+      builder: (context, state) => const AuthScreen(page: AuthPage.register),
+    ),
+    GoRoute(
+      path: '/auth/reset',
+      builder: (context, state) => const AuthScreen(page: AuthPage.reset),
+    ),
   ],
 );
 
@@ -41,13 +77,21 @@ class KinfitApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp.router(
-        title: 'Kinfit',
-        debugShowCheckedModeBanner: false,
-        theme: kinfitTheme,
-        routerConfig: _router,
-        builder: (context, child) => AnimatedBuilder(animation: appSettings, builder: (context, _) {
-          final media = MediaQuery.of(context);
-          return MediaQuery(data: media.copyWith(textScaler: TextScaler.linear(appSettings.largeText ? 1.18 : 1)), child: child ?? const SizedBox.shrink());
-        }),
-      );
+    title: 'Kinfit',
+    debugShowCheckedModeBanner: false,
+    theme: kinfitTheme,
+    routerConfig: _router,
+    builder: (context, child) => AnimatedBuilder(
+      animation: appSettings,
+      builder: (context, _) {
+        final media = MediaQuery.of(context);
+        return MediaQuery(
+          data: media.copyWith(
+            textScaler: TextScaler.linear(appSettings.largeText ? 1.18 : 1),
+          ),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
+    ),
+  );
 }
