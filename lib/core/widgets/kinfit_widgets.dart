@@ -17,7 +17,6 @@ class KinfitLogoMark extends StatelessWidget {
     width: size,
     height: size,
     decoration: BoxDecoration(
-      color: Colors.white,
       borderRadius: BorderRadius.circular(cornerRadius),
     ),
     clipBehavior: Clip.antiAlias,
