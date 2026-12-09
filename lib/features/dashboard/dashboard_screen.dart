@@ -221,9 +221,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
       ),
       const SizedBox(height: 8),
       Text(
-        _mode == UserMode.general
-            ? 'A little movement\na long way.'
-            : 'Let’s move at\nyour own pace.',
+        'Your In-Room Movement Coach',
         style: Theme.of(context).textTheme.headlineMedium,
       ),
       const SizedBox(height: 20),
