@@ -180,7 +180,7 @@ class AppPage extends StatelessWidget {
   final Widget child;
   final Widget? action;
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => KinfitScaffold(
     appBar: KinfitAppBar(
       title: Text(title),
       actions: [if (action != null) action!],
@@ -188,6 +188,52 @@ class AppPage extends StatelessWidget {
     ),
     body: child,
   );
+}
+
+/// Uses Cupertino's page surface and safe-area handling on iOS while keeping
+/// the Material scaffold used by Android.
+class KinfitScaffold extends StatelessWidget {
+  const KinfitScaffold({
+    super.key,
+    required this.body,
+    this.appBar,
+    this.bottomNavigationBar,
+    this.backgroundColor,
+  });
+
+  final Widget body;
+  final PreferredSizeWidget? appBar;
+  final Widget? bottomNavigationBar;
+  final Color? backgroundColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final pageBar = appBar;
+    if (Theme.of(context).platform != TargetPlatform.iOS) {
+      return Scaffold(
+        appBar: pageBar,
+        body: body,
+        bottomNavigationBar: bottomNavigationBar,
+        backgroundColor: backgroundColor,
+      );
+    }
+
+    return CupertinoPageScaffold(
+      navigationBar: pageBar is KinfitAppBar
+          ? pageBar.cupertinoNavigationBar
+          : null,
+      backgroundColor:
+          backgroundColor ?? CupertinoColors.systemGroupedBackground,
+      child: bottomNavigationBar == null
+          ? body
+          : Column(
+              children: [
+                Expanded(child: body),
+                bottomNavigationBar!,
+              ],
+            ),
+    );
+  }
 }
 
 /// A single navigation bar that uses native Cupertino navigation on iOS and
@@ -207,10 +253,8 @@ class KinfitAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Size get preferredSize => Size.fromHeight(useCupertino ? 44 : kToolbarHeight);
 
-  @override
-  Widget build(BuildContext context) {
-    if (useCupertino) {
-      return CupertinoNavigationBar(
+  ObstructingPreferredSizeWidget get cupertinoNavigationBar =>
+      CupertinoNavigationBar(
         middle: title,
         trailing: actions.isEmpty
             ? null
@@ -220,6 +264,11 @@ class KinfitAppBar extends StatelessWidget implements PreferredSizeWidget {
           bottom: BorderSide(color: KinfitColors.line, width: .35),
         ),
       );
+
+  @override
+  Widget build(BuildContext context) {
+    if (useCupertino) {
+      return cupertinoNavigationBar;
     }
     return AppBar(title: title, actions: actions);
   }

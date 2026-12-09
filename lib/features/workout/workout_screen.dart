@@ -491,7 +491,7 @@ class _WorkoutScreenState extends State<WorkoutScreen>
   @override
   Widget build(BuildContext context) {
     final camera = _camera;
-    return Scaffold(
+    return KinfitScaffold(
       appBar: KinfitAppBar(
         title: Text(widget.exercise.name),
         useCupertino: Theme.of(context).platform == TargetPlatform.iOS,

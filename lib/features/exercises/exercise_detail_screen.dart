@@ -10,7 +10,7 @@ class ExerciseDetailScreen extends StatelessWidget {
   final Exercise exercise;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => KinfitScaffold(
     appBar: KinfitAppBar(
       title: const Text('Exercise guide'),
       useCupertino: Theme.of(context).platform == TargetPlatform.iOS,

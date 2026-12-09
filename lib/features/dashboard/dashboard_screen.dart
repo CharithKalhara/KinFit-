@@ -43,10 +43,36 @@ class _DashboardScreenState extends State<DashboardScreen> {
     if (mode == UserMode.supportive) await appSettings.setLargeText(true);
   }
 
+  Future<void> _showModePicker(BuildContext context) async {
+    final selected = await showCupertinoModalPopup<UserMode>(
+      context: context,
+      builder: (context) => CupertinoActionSheet(
+        title: const Text('Choose your movement mode'),
+        actions: [
+          CupertinoActionSheetAction(
+            isDefaultAction: _mode == UserMode.general,
+            onPressed: () => Navigator.pop(context, UserMode.general),
+            child: const Text('General fitness'),
+          ),
+          CupertinoActionSheetAction(
+            isDefaultAction: _mode == UserMode.supportive,
+            onPressed: () => Navigator.pop(context, UserMode.supportive),
+            child: const Text('Supported movement'),
+          ),
+        ],
+        cancelButton: CupertinoActionSheetAction(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+      ),
+    );
+    if (selected != null) await _selectMode(selected);
+  }
+
   @override
   Widget build(BuildContext context) {
     final titles = ['Today', 'Move library', 'Your progress', 'Profile'];
-    return Scaffold(
+    return KinfitScaffold(
       appBar: KinfitAppBar(
         title: Row(
           children: [
@@ -241,21 +267,27 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ],
           ),
         ),
-        PopupMenuButton<UserMode>(
-          tooltip: 'Change mode',
-          iconColor: Colors.white,
-          onSelected: (value) => unawaited(_selectMode(value)),
-          itemBuilder: (_) => const [
-            PopupMenuItem(
-              value: UserMode.general,
-              child: Text('General fitness'),
-            ),
-            PopupMenuItem(
-              value: UserMode.supportive,
-              child: Text('Supported movement'),
-            ),
-          ],
-        ),
+        Theme.of(context).platform == TargetPlatform.iOS
+            ? CupertinoButton(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                onPressed: () => _showModePicker(context),
+                child: const Icon(CupertinoIcons.ellipsis, color: Colors.white),
+              )
+            : PopupMenuButton<UserMode>(
+                tooltip: 'Change mode',
+                iconColor: Colors.white,
+                onSelected: (value) => unawaited(_selectMode(value)),
+                itemBuilder: (_) => const [
+                  PopupMenuItem(
+                    value: UserMode.general,
+                    child: Text('General fitness'),
+                  ),
+                  PopupMenuItem(
+                    value: UserMode.supportive,
+                    child: Text('Supported movement'),
+                  ),
+                ],
+              ),
       ],
     ),
   );
@@ -595,12 +627,41 @@ class _DashboardScreenState extends State<DashboardScreen> {
           },
         ),
       if (_tab == 3)
-        ListTile(
-          leading: const KinfitIcon(Icons.person_outline),
-          title: const Text('Profile & settings'),
-          trailing: const KinfitIcon(Icons.chevron_right),
-          onTap: () => context.push('/profile'),
-        ),
+        Theme.of(context).platform == TargetPlatform.iOS
+            ? KinfitTap(
+                onTap: () => context.push('/profile'),
+                borderRadius: BorderRadius.circular(13),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 15,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: const Row(
+                    children: [
+                      KinfitIcon(
+                        Icons.person_outline,
+                        color: KinfitColors.green,
+                      ),
+                      SizedBox(width: 11),
+                      Expanded(child: Text('Profile & settings')),
+                      KinfitIcon(
+                        Icons.chevron_right,
+                        color: KinfitColors.muted,
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            : ListTile(
+                leading: const KinfitIcon(Icons.person_outline),
+                title: const Text('Profile & settings'),
+                trailing: const KinfitIcon(Icons.chevron_right),
+                onTap: () => context.push('/profile'),
+              ),
     ],
   );
 }

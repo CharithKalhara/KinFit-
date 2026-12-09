@@ -92,7 +92,7 @@ class _AuthScreenState extends State<AuthScreen> {
       AuthPage.register => 'Create an account with your email address.',
       AuthPage.reset => 'We’ll send a reset link if an account exists.',
     };
-    return Scaffold(
+    return KinfitScaffold(
       appBar: KinfitAppBar(
         title: const Text('Account'),
         useCupertino: Theme.of(context).platform == TargetPlatform.iOS,

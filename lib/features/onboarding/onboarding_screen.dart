@@ -33,7 +33,7 @@ class _StartGateState extends State<StartGate> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => KinfitScaffold(
     backgroundColor: KinfitColors.green,
     body: Center(
       child: Column(
@@ -137,7 +137,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => KinfitScaffold(
     body: SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(24, 12, 24, 22),

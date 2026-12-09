@@ -12,6 +12,8 @@ abstract final class KinfitColors {
   static const orange = Color(0xFFF4A261);
 }
 
+final _isIOS = defaultTargetPlatform == TargetPlatform.iOS;
+
 final kinfitTheme = ThemeData(
   useMaterial3: true,
   // Keep Flutter's platform-aware defaults (including iOS route transitions,
@@ -30,13 +32,14 @@ final kinfitTheme = ThemeData(
     surface: Colors.white,
     error: const Color(0xFFB84237),
   ),
-  textTheme: const TextTheme(
+  textTheme: TextTheme(
     headlineMedium: TextStyle(
       fontSize: 30,
       height: 1.1,
       fontWeight: FontWeight.w700,
       color: KinfitColors.ink,
       letterSpacing: -1,
+      fontFamily: _isIOS ? 'CupertinoSystemDisplay' : null,
     ),
     headlineSmall: TextStyle(
       fontSize: 23,
@@ -44,22 +47,31 @@ final kinfitTheme = ThemeData(
       fontWeight: FontWeight.w700,
       color: KinfitColors.ink,
       letterSpacing: -.5,
+      fontFamily: _isIOS ? 'CupertinoSystemDisplay' : null,
     ),
     titleLarge: TextStyle(
       fontSize: 18,
       fontWeight: FontWeight.w700,
       color: KinfitColors.ink,
+      fontFamily: _isIOS ? 'CupertinoSystemDisplay' : null,
     ),
     titleMedium: TextStyle(
       fontSize: 15,
       fontWeight: FontWeight.w700,
       color: KinfitColors.ink,
+      fontFamily: _isIOS ? 'CupertinoSystemText' : null,
     ),
-    bodyLarge: TextStyle(fontSize: 16, height: 1.5, color: KinfitColors.ink),
+    bodyLarge: TextStyle(
+      fontSize: 16,
+      height: 1.5,
+      color: KinfitColors.ink,
+      fontFamily: _isIOS ? 'CupertinoSystemText' : null,
+    ),
     bodyMedium: TextStyle(
       fontSize: 14,
       height: 1.45,
       color: KinfitColors.muted,
+      fontFamily: _isIOS ? 'CupertinoSystemText' : null,
     ),
   ),
   appBarTheme: AppBarTheme(
@@ -70,10 +82,11 @@ final kinfitTheme = ThemeData(
     elevation: 0,
     scrolledUnderElevation: 0,
     centerTitle: defaultTargetPlatform == TargetPlatform.iOS,
-    titleTextStyle: const TextStyle(
+    titleTextStyle: TextStyle(
       color: KinfitColors.ink,
       fontSize: 19,
       fontWeight: FontWeight.w700,
+      fontFamily: _isIOS ? 'CupertinoSystemDisplay' : null,
     ),
   ),
   navigationBarTheme: NavigationBarThemeData(
@@ -119,16 +132,16 @@ final kinfitTheme = ThemeData(
     fillColor: Colors.white,
     contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
     border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(
-        defaultTargetPlatform == TargetPlatform.iOS ? 12 : 14,
-      ),
-      borderSide: const BorderSide(color: KinfitColors.line),
+      borderRadius: BorderRadius.circular(_isIOS ? 12 : 14),
+      borderSide: _isIOS
+          ? BorderSide.none
+          : const BorderSide(color: KinfitColors.line),
     ),
     enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(
-        defaultTargetPlatform == TargetPlatform.iOS ? 12 : 14,
-      ),
-      borderSide: const BorderSide(color: KinfitColors.line),
+      borderRadius: BorderRadius.circular(_isIOS ? 12 : 14),
+      borderSide: _isIOS
+          ? BorderSide.none
+          : const BorderSide(color: KinfitColors.line),
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(
