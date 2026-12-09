@@ -200,6 +200,10 @@ class _WorkoutScreenState extends State<WorkoutScreen>
   }
 
   int _cameraImageRotation(CameraController camera) {
+    // AVFoundation applies the current interface orientation to iOS image
+    // stream buffers. Rotating those a second time breaks landmark tracking.
+    if (Platform.isIOS) return 0;
+
     const rotations = {
       DeviceOrientation.portraitUp: 0,
       DeviceOrientation.landscapeLeft: 90,
@@ -608,11 +612,15 @@ class _WorkoutScreenState extends State<WorkoutScreen>
     ClipRRect(
       borderRadius: BorderRadius.circular(23),
       child: AspectRatio(
-        aspectRatio: camera.value.aspectRatio,
+        aspectRatio: _previewAspectRatio(camera),
         child: Stack(
           fit: StackFit.expand,
           children: [
-            CameraPreview(camera),
+            Transform.flip(
+              flipX:
+                  camera.description.lensDirection == CameraLensDirection.front,
+              child: CameraPreview(camera),
+            ),
             if (_pose != null && _pose!.confidence >= .55)
               CustomPaint(
                 painter: SkeletonPainter(
@@ -754,6 +762,16 @@ class _WorkoutScreenState extends State<WorkoutScreen>
         ],
       ),
   ];
+
+  double _previewAspectRatio(CameraController camera) {
+    final landscape = switch (camera.value.deviceOrientation) {
+      DeviceOrientation.landscapeLeft ||
+      DeviceOrientation.landscapeRight => true,
+      _ => false,
+    };
+    final sensorAspectRatio = camera.value.aspectRatio;
+    return landscape ? sensorAspectRatio : 1 / sensorAspectRatio;
+  }
 
   Widget _metric(String label, String value, String sub) => Container(
     padding: const EdgeInsets.all(15),

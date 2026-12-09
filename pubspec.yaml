@@ -68,6 +68,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/mediapipe/
+    - assets/brand/
 
 hooks:
   user_defines:

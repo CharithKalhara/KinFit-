@@ -6,6 +6,25 @@ import 'platform_icon.dart';
 
 export 'platform_icon.dart' show KinfitIcon;
 
+class KinfitLogoMark extends StatelessWidget {
+  const KinfitLogoMark({super.key, this.size = 32, this.cornerRadius = 9});
+
+  final double size;
+  final double cornerRadius;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(cornerRadius),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: Image.asset('assets/brand/kinfit-site-icon.png', fit: BoxFit.cover),
+  );
+}
+
 class KinfitTap extends StatelessWidget {
   const KinfitTap({
     super.key,

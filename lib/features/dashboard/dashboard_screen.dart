@@ -50,19 +50,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       appBar: KinfitAppBar(
         title: Row(
           children: [
-            Container(
-              width: 29,
-              height: 29,
-              decoration: BoxDecoration(
-                color: KinfitColors.green,
-                borderRadius: BorderRadius.circular(9),
-              ),
-              child: const KinfitIcon(
-                Icons.accessibility_new_rounded,
-                color: Colors.white,
-                size: 21,
-              ),
-            ),
+            const KinfitLogoMark(size: 29, cornerRadius: 8),
             const SizedBox(width: 9),
             const Text('kinfit'),
           ],

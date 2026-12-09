@@ -39,11 +39,7 @@ class _StartGateState extends State<StartGate> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const KinfitIcon(
-            Icons.accessibility_new_rounded,
-            color: KinfitColors.lime,
-            size: 56,
-          ),
+          const KinfitLogoMark(size: 58, cornerRadius: 14),
           const SizedBox(height: 12),
           const Text(
             'kinfit',
@@ -149,6 +145,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           children: [
             Row(
               children: [
+                const KinfitLogoMark(size: 26, cornerRadius: 7),
+                const SizedBox(width: 7),
                 const Text(
                   'kinfit',
                   style: TextStyle(
@@ -178,11 +176,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           color: const Color(0xFFE5EEE8),
                           borderRadius: BorderRadius.circular(60),
                         ),
-                        child: KinfitIcon(
-                          item.$1,
-                          size: 94,
-                          color: KinfitColors.green,
-                        ),
+                        child: index == 0
+                            ? const KinfitLogoMark(size: 96, cornerRadius: 20)
+                            : KinfitIcon(
+                                item.$1,
+                                size: 94,
+                                color: KinfitColors.green,
+                              ),
                       ),
                       const SizedBox(height: 36),
                       Text(
