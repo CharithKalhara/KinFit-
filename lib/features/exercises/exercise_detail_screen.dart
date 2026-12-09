@@ -27,8 +27,10 @@ class ExerciseDetailScreen extends StatelessWidget {
             ),
             child: KinfitIcon(
               exercise.icon,
-              size: 72,
+              size: 88,
               color: KinfitColors.green,
+              iosSymbol: exercise.iosSymbol,
+              semanticLabel: exercise.name,
             ),
           ),
           const SizedBox(height: 20),

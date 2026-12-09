@@ -167,7 +167,11 @@ private final class KinfitNativeTabBar: NSObject, UITabBarDelegate {
         weight: .regular
       )
       let source = UIImage(systemName: name, withConfiguration: configuration)
-        ?? UIImage(systemName: "circle", withConfiguration: configuration)
+        ?? UIImage(
+          systemName: "figure.strengthtraining.traditional",
+          withConfiguration: configuration
+        )
+        ?? UIImage(systemName: "dumbbell", withConfiguration: configuration)
       guard let symbol = source?.withTintColor(tint, renderingMode: .alwaysOriginal) else {
         result(nil)
         return

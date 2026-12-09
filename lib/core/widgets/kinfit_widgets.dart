@@ -251,18 +251,21 @@ class KinfitAppBar extends StatelessWidget implements PreferredSizeWidget {
     required this.title,
     this.actions = const [],
     this.useCupertino = false,
+    this.leadingTitle = false,
   });
 
   final Widget title;
   final List<Widget> actions;
   final bool useCupertino;
+  final bool leadingTitle;
 
   @override
   Size get preferredSize => Size.fromHeight(useCupertino ? 44 : kToolbarHeight);
 
   ObstructingPreferredSizeWidget get cupertinoNavigationBar =>
       CupertinoNavigationBar(
-        middle: title,
+        leading: leadingTitle ? title : null,
+        middle: leadingTitle ? null : title,
         trailing: actions.isEmpty
             ? null
             : Row(mainAxisSize: MainAxisSize.min, children: actions),

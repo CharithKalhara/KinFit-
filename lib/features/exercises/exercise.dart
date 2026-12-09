@@ -10,6 +10,7 @@ class Exercise {
     required this.focus,
     required this.duration,
     required this.icon,
+    required this.iosSymbol,
     required this.instructions,
     required this.modes,
     required this.targetReps,
@@ -17,6 +18,7 @@ class Exercise {
 
   final String id, name, description, focus, duration;
   final IconData icon;
+  final String iosSymbol;
   final List<String> instructions;
   final List<UserMode> modes;
   final int targetReps;
@@ -30,6 +32,7 @@ const exercises = <Exercise>[
     focus: 'Legs · Glutes',
     duration: '8 min',
     icon: Icons.fitness_center,
+    iosSymbol: 'figure.strengthtraining.traditional',
     instructions: [
       'Stand with feet about shoulder-width apart.',
       'Keep your chest lifted and sit your hips back.',
@@ -45,6 +48,7 @@ const exercises = <Exercise>[
     focus: 'Core · Hips',
     duration: '6 min',
     icon: Icons.directions_walk,
+    iosSymbol: 'figure.walk',
     instructions: [
       'Stand tall near a stable support if you need one.',
       'Lift one knee gently, without leaning back.',
@@ -60,6 +64,7 @@ const exercises = <Exercise>[
     focus: 'Legs · Mobility',
     duration: '5 min',
     icon: Icons.chair_alt,
+    iosSymbol: 'figure.seated.side',
     instructions: [
       'Use a stable chair against a wall.',
       'Sit near the front, feet flat and slightly behind your knees.',
@@ -76,6 +81,7 @@ const exercises = <Exercise>[
     focus: 'Arms · Strength',
     duration: '6 min',
     icon: Icons.fitness_center,
+    iosSymbol: 'dumbbell',
     instructions: [
       'Stand or sit tall with a light weight or empty hands.',
       'Keep your elbows close to your sides and curl your hands toward your shoulders.',
@@ -92,6 +98,7 @@ const exercises = <Exercise>[
     focus: 'Arms · Chest',
     duration: '5 min',
     icon: Icons.sports_gymnastics_rounded,
+    iosSymbol: 'figure.strengthtraining.functional',
     instructions: [
       'Stand facing a wall and place your palms at chest height.',
       'Keep your body comfortably straight and bend your elbows toward the wall.',
@@ -108,6 +115,7 @@ const exercises = <Exercise>[
     focus: 'Legs · Mobility',
     duration: '5 min',
     icon: Icons.chair_alt,
+    iosSymbol: 'figure.seated.side',
     instructions: [
       'Sit toward the front of a stable chair with both feet on the floor.',
       'Straighten one knee only as far as feels comfortable.',

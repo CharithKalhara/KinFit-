@@ -131,7 +131,9 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
     final titles = ['Today', 'Move library', 'Your progress', 'Profile'];
     return KinfitScaffold(
       appBar: KinfitAppBar(
+        leadingTitle: true,
         title: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
             const KinfitLogoMark(size: 34, cornerRadius: 9),
             const SizedBox(width: 8),
@@ -457,7 +459,9 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
               child: KinfitIcon(
                 exercise.icon,
                 color: KinfitColors.green,
-                size: 25,
+                size: 31,
+                iosSymbol: exercise.iosSymbol,
+                semanticLabel: exercise.name,
               ),
             ),
             const SizedBox(width: 13),

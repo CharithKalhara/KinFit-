@@ -13,12 +13,14 @@ class KinfitIcon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
+    this.iosSymbol,
   });
 
   final IconData icon;
   final double? size;
   final Color? color;
   final String? semanticLabel;
+  final String? iosSymbol;
 
   static final Map<int, String> _iosSymbols = {
     Icons.accessibility_new.codePoint: 'figure.stand',
@@ -75,7 +77,7 @@ class KinfitIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (Theme.of(context).platform == TargetPlatform.iOS) {
-      final symbol = _iosSymbols[icon.codePoint];
+      final symbol = iosSymbol ?? _iosSymbols[icon.codePoint];
       if (symbol != null) {
         final resolvedColor =
             color ??
