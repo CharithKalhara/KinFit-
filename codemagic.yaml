@@ -17,8 +17,22 @@ workflows:
     scripts:
       - name: Install Flutter dependencies
         script: flutter pub get
-      - name: Build unsigned iOS IPA
-        script: flutter build ipa --release --no-codesign
+      - name: Build unsigned iOS app
+        script: flutter build ios --release --no-codesign
+      - name: Package unsigned IPA
+        script: |
+          set -euo pipefail
+
+          APP_PATH="$(find build/ios/iphoneos -maxdepth 1 -type d -name '*.app' -print -quit)"
+          if [ -z "$APP_PATH" ]; then
+            echo "No iOS .app bundle found under build/ios/iphoneos"
+            exit 1
+          fi
+
+          mkdir -p build/ios/unsigned-package/Payload build/ios/ipa
+          cp -R "$APP_PATH" build/ios/unsigned-package/Payload/
+          (cd build/ios/unsigned-package && /usr/bin/zip -qry -X "$CM_BUILD_DIR/build/ios/ipa/kinfit-unsigned.ipa" Payload)
     artifacts:
       - build/ios/ipa/*.ipa
+      - build/ios/iphoneos/**/*.app
       - /tmp/xcodebuild_logs/*.log
