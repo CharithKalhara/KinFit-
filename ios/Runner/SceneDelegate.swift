@@ -80,9 +80,7 @@ private final class KinfitNativeTabController: UITabBarController,
       alpha: 1
     )
     tabBar.isHidden = true
-    if let selectedViewController {
-      attachFlutter(to: selectedViewController)
-    }
+    attachFlutterView()
 
     channel.setMethodCallHandler { [weak self] call, result in
       guard let self else {
@@ -108,9 +106,6 @@ private final class KinfitNativeTabController: UITabBarController,
           return
         }
         self.selectedIndex = index
-        if let selectedViewController = self.selectedViewController {
-          self.attachFlutter(to: selectedViewController)
-        }
         result(nil)
       default:
         result(FlutterMethodNotImplemented)
@@ -178,28 +173,21 @@ private final class KinfitNativeTabController: UITabBarController,
     _ tabBarController: UITabBarController,
     didSelect viewController: UIViewController
   ) {
-    attachFlutter(to: viewController)
     channel.invokeMethod("selectTab", arguments: selectedIndex)
   }
 
-  private func attachFlutter(to host: UIViewController) {
-    let needsContainment = flutterViewController.parent == nil
-    if needsContainment {
-      addChild(flutterViewController)
-    }
-
+  private func attachFlutterView() {
+    addChild(flutterViewController)
     flutterViewController.view.removeFromSuperview()
     flutterViewController.view.translatesAutoresizingMaskIntoConstraints = false
-    host.view.addSubview(flutterViewController.view)
+    view.addSubview(flutterViewController.view)
+    view.bringSubviewToFront(tabBar)
     NSLayoutConstraint.activate([
-      flutterViewController.view.leadingAnchor.constraint(equalTo: host.view.leadingAnchor),
-      flutterViewController.view.trailingAnchor.constraint(equalTo: host.view.trailingAnchor),
-      flutterViewController.view.topAnchor.constraint(equalTo: host.view.topAnchor),
-      flutterViewController.view.bottomAnchor.constraint(equalTo: host.view.bottomAnchor),
+      flutterViewController.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+      flutterViewController.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+      flutterViewController.view.topAnchor.constraint(equalTo: view.topAnchor),
+      flutterViewController.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
     ])
-
-    if needsContainment {
-      flutterViewController.didMove(toParent: self)
-    }
+    flutterViewController.didMove(toParent: self)
   }
 }
