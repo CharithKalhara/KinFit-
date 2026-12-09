@@ -551,7 +551,7 @@ class _WorkoutScreenState extends State<WorkoutScreen>
                           size: 35,
                         ),
                         const SizedBox(height: 8),
-                        const Text(
+                        Text(
                           'Camera preview appears here',
                           style: TextStyle(color: KinfitColors.muted),
                         ),
@@ -567,7 +567,7 @@ class _WorkoutScreenState extends State<WorkoutScreen>
         color: KinfitColors.surface,
         borderRadius: BorderRadius.circular(16),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           KinfitIcon(
@@ -715,7 +715,7 @@ class _WorkoutScreenState extends State<WorkoutScreen>
         color: KinfitColors.alertSurface,
         borderRadius: BorderRadius.circular(16),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           KinfitIcon(Icons.info_outline, color: Color(0xFFAB6C28)),
@@ -786,7 +786,7 @@ class _WorkoutScreenState extends State<WorkoutScreen>
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             color: KinfitColors.muted,
             fontSize: 10,
             letterSpacing: 1,
@@ -799,7 +799,7 @@ class _WorkoutScreenState extends State<WorkoutScreen>
           children: [
             Text(
               value,
-              style: const TextStyle(
+              style: TextStyle(
                 color: KinfitColors.ink,
                 fontSize: 29,
                 fontWeight: FontWeight.w800,

@@ -254,7 +254,7 @@ class _ModePickerState extends State<_ModePicker> {
             style: Theme.of(context).textTheme.headlineSmall,
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'You can change this later in the app.',
             style: TextStyle(color: KinfitColors.muted),
           ),
@@ -309,7 +309,7 @@ class _ModePickerState extends State<_ModePicker> {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w700,
                     color: KinfitColors.ink,
                   ),
@@ -317,7 +317,7 @@ class _ModePickerState extends State<_ModePicker> {
                 const SizedBox(height: 4),
                 Text(
                   description,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: KinfitColors.muted,
                     height: 1.35,
                     fontSize: 13,

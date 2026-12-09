@@ -49,7 +49,7 @@ class ChairStandTestScreen extends StatelessWidget {
           style: Theme.of(context).textTheme.headlineSmall,
         ),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           'This activity measures the number of controlled stands you complete in 30 seconds. It is an activity measurement, not a medical assessment.',
           style: TextStyle(color: KinfitColors.muted, height: 1.5),
         ),
@@ -91,7 +91,7 @@ class ChairStandTestScreen extends StatelessWidget {
             color: KinfitColors.alertSurface,
             borderRadius: BorderRadius.circular(16),
           ),
-          child: const Text(
+          child: Text(
             'Stop if you experience pain, dizziness, or unusual discomfort. Follow your healthcare professional’s guidance.',
             style: TextStyle(color: KinfitColors.ink, height: 1.4),
           ),

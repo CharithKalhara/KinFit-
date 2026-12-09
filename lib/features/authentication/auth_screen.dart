@@ -210,7 +210,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   ),
                 ),
               const SizedBox(height: 18),
-              const Text(
+              Text(
                 'Authentication is provided by Firebase. Your workout history remains on this device.',
                 textAlign: TextAlign.center,
                 style: TextStyle(

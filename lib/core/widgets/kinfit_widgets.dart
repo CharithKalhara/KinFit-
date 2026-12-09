@@ -275,7 +275,7 @@ class KinfitAppBar extends StatelessWidget implements PreferredSizeWidget {
             ? null
             : Row(mainAxisSize: MainAxisSize.min, children: actions),
         backgroundColor: KinfitColors.surface.withValues(alpha: .96),
-        border: const Border(
+        border: Border(
           bottom: BorderSide(color: KinfitColors.line, width: .35),
         ),
       );

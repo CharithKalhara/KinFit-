@@ -68,7 +68,7 @@ class _HealthCheckScreenState extends State<HealthCheckScreen> {
                 ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: const [
+            children: [
               Text('None', style: TextStyle(color: KinfitColors.muted)),
               Text('A lot', style: TextStyle(color: KinfitColors.muted)),
             ],
@@ -110,7 +110,7 @@ class _HealthCheckScreenState extends State<HealthCheckScreen> {
                       const SizedBox(width: 12),
                       Text(
                         answer,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: KinfitColors.ink,
                           fontWeight: FontWeight.w600,
                         ),
