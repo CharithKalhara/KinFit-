@@ -2,6 +2,8 @@ import Flutter
 import UIKit
 
 class SceneDelegate: FlutterSceneDelegate {
+  private var nativeTabBar: KinfitNativeTabBar?
+
   override func scene(
     _ scene: UIScene,
     willConnectTo session: UISceneSession,
@@ -15,64 +17,59 @@ class SceneDelegate: FlutterSceneDelegate {
       return
     }
 
-    window.rootViewController = KinfitNativeTabController(
-      flutterViewController: flutterViewController
-    )
+    let tabBar = KinfitNativeTabBar(flutterViewController: flutterViewController)
+    nativeTabBar = tabBar
+    tabBar.install()
     window.makeKeyAndVisible()
   }
 }
 
-/// Hosts Flutter's screens inside the content area of UIKit's real tab
-/// controller. UIKit owns and renders the tab bar, so iOS 26 supplies its
-/// system Liquid Glass appearance without a Flutter imitation.
+/// Adds a real UIKit tab bar above Flutter's root view. Keeping Flutter's
+/// original view controller as the window root avoids reparenting it through
+/// UITabBarController while UIKit still supplies the system tab appearance.
 @MainActor
-private final class KinfitNativeTabController: UITabBarController,
-  UITabBarControllerDelegate
-{
-  private let flutterViewController: FlutterViewController
-  private let channel: FlutterMethodChannel
+private final class KinfitNativeTabBar: NSObject, UITabBarDelegate {
+  private weak var flutterViewController: FlutterViewController?
+  private let tabBar = UITabBar()
+  private let tabChannel: FlutterMethodChannel
   private let iconChannel: FlutterMethodChannel
 
   init(flutterViewController: FlutterViewController) {
     self.flutterViewController = flutterViewController
-    self.channel = FlutterMethodChannel(
+    tabChannel = FlutterMethodChannel(
       name: "lk.kinfit/native_tabs",
       binaryMessenger: flutterViewController.binaryMessenger
     )
-    self.iconChannel = FlutterMethodChannel(
+    iconChannel = FlutterMethodChannel(
       name: "lk.kinfit/native_icons",
       binaryMessenger: flutterViewController.binaryMessenger
     )
-    super.init(nibName: nil, bundle: nil)
+    super.init()
   }
 
-  required init?(coder: NSCoder) {
-    fatalError("init(coder:) has not been implemented")
-  }
-
-  override func viewDidLoad() {
-    super.viewDidLoad()
-
+  func install() {
+    guard let flutterViewController else { return }
+    let rootView = flutterViewController.view!
     let definitions: [(String, String, String)] = [
       ("Today", "house", "house.fill"),
       ("Exercises", "list.bullet", "list.bullet"),
       ("Progress", "chart.bar", "chart.bar.fill"),
       ("Profile", "person.crop.circle", "person.crop.circle.fill"),
     ]
-    let tabs = definitions.map { title, imageName, selectedImageName in
-      let controller = UIViewController()
-      controller.view.backgroundColor = .clear
-      controller.view.isOpaque = false
-      controller.tabBarItem = UITabBarItem(
-        title: title,
-        image: UIImage(systemName: imageName),
-        selectedImage: UIImage(systemName: selectedImageName)
+    let items = definitions.enumerated().map { index, definition in
+      let item = UITabBarItem(
+        title: definition.0,
+        image: UIImage(systemName: definition.1),
+        selectedImage: UIImage(systemName: definition.2)
       )
-      return controller
+      item.tag = index
+      return item
     }
 
-    setViewControllers(tabs, animated: false)
-    delegate = self
+    tabBar.items = items
+    tabBar.selectedItem = items.first
+    tabBar.delegate = self
+    tabBar.translatesAutoresizingMaskIntoConstraints = false
     tabBar.tintColor = UIColor(
       red: 31.0 / 255.0,
       green: 116.0 / 255.0,
@@ -80,9 +77,22 @@ private final class KinfitNativeTabController: UITabBarController,
       alpha: 1
     )
     tabBar.isHidden = true
-    attachFlutterView()
+    rootView.addSubview(tabBar)
 
-    channel.setMethodCallHandler { [weak self] call, result in
+    // Reserve the tab bar row in Flutter's safe area. The UIKit tab bar then
+    // fills the home-indicator area and keeps its items above it.
+    flutterViewController.additionalSafeAreaInsets.bottom = 0
+    let tabBarTopConstraint = tabBar.topAnchor.constraint(
+      equalTo: rootView.safeAreaLayoutGuide.bottomAnchor
+    )
+    NSLayoutConstraint.activate([
+      tabBar.leadingAnchor.constraint(equalTo: rootView.leadingAnchor),
+      tabBar.trailingAnchor.constraint(equalTo: rootView.trailingAnchor),
+      tabBar.bottomAnchor.constraint(equalTo: rootView.bottomAnchor),
+      tabBarTopConstraint!,
+    ])
+
+    tabChannel.setMethodCallHandler { [weak self] call, result in
       guard let self else {
         result(FlutterError(code: "unavailable", message: nil, details: nil))
         return
@@ -95,23 +105,33 @@ private final class KinfitNativeTabController: UITabBarController,
           return
         }
         self.tabBar.isHidden = !visible
-        self.view.setNeedsLayout()
-        self.view.layoutIfNeeded()
+        flutterViewController.additionalSafeAreaInsets.bottom = visible ? 49 : 0
+        flutterViewController.view.setNeedsLayout()
+        flutterViewController.view.layoutIfNeeded()
         result(nil)
       case "setSelectedTab":
         guard let index = call.arguments as? Int,
-              self.viewControllers?.indices.contains(index) == true
+              let items = self.tabBar.items,
+              items.indices.contains(index)
         else {
           result(FlutterError(code: "invalid_argument", message: nil, details: nil))
           return
         }
-        self.selectedIndex = index
+        self.tabBar.selectedItem = items[index]
         result(nil)
       default:
         result(FlutterMethodNotImplemented)
       }
     }
 
+    installIconRenderer()
+  }
+
+  func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem) {
+    tabChannel.invokeMethod("selectTab", arguments: item.tag)
+  }
+
+  private func installIconRenderer() {
     iconChannel.setMethodCallHandler { call, result in
       guard call.method == "renderSymbol",
             let arguments = call.arguments as? [String: Any],
@@ -131,63 +151,30 @@ private final class KinfitNativeTabController: UITabBarController,
         blue: CGFloat(argb & 0xFF) / 255,
         alpha: CGFloat((argb >> 24) & 0xFF) / 255
       )
-      let symbolConfiguration = UIImage.SymbolConfiguration(
+      let configuration = UIImage.SymbolConfiguration(
         pointSize: pointSize,
         weight: .regular
       )
-      let sourceSymbol = UIImage(
-        systemName: name,
-        withConfiguration: symbolConfiguration
-      ) ?? UIImage(systemName: "circle", withConfiguration: symbolConfiguration)
-      guard let symbol = sourceSymbol?.withTintColor(
-        tint,
-        renderingMode: .alwaysOriginal
-      ) else {
+      let source = UIImage(systemName: name, withConfiguration: configuration)
+        ?? UIImage(systemName: "circle", withConfiguration: configuration)
+      guard let symbol = source?.withTintColor(tint, renderingMode: .alwaysOriginal) else {
         result(nil)
         return
       }
 
-      let renderer = UIGraphicsImageRenderer(
-        size: CGSize(width: pointSize, height: pointSize)
-      )
+      let renderer = UIGraphicsImageRenderer(size: CGSize(width: pointSize, height: pointSize))
       let data = renderer.image { _ in
-        let imageSize = symbol.size
-        let scale = min(pointSize / imageSize.width, pointSize / imageSize.height)
+        let size = symbol.size
+        let scale = min(pointSize / size.width, pointSize / size.height)
         let rect = CGRect(
-          x: (pointSize - imageSize.width * scale) / 2,
-          y: (pointSize - imageSize.height * scale) / 2,
-          width: imageSize.width * scale,
-          height: imageSize.height * scale
+          x: (pointSize - size.width * scale) / 2,
+          y: (pointSize - size.height * scale) / 2,
+          width: size.width * scale,
+          height: size.height * scale
         )
         symbol.draw(in: rect)
       }.pngData()
-      if let data {
-        result(FlutterStandardTypedData(bytes: data))
-      } else {
-        result(nil)
-      }
+      result(data.map { FlutterStandardTypedData(bytes: $0) })
     }
-  }
-
-  func tabBarController(
-    _ tabBarController: UITabBarController,
-    didSelect viewController: UIViewController
-  ) {
-    channel.invokeMethod("selectTab", arguments: selectedIndex)
-  }
-
-  private func attachFlutterView() {
-    addChild(flutterViewController)
-    flutterViewController.view.removeFromSuperview()
-    flutterViewController.view.translatesAutoresizingMaskIntoConstraints = false
-    view.addSubview(flutterViewController.view)
-    view.bringSubviewToFront(tabBar)
-    NSLayoutConstraint.activate([
-      flutterViewController.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-      flutterViewController.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-      flutterViewController.view.topAnchor.constraint(equalTo: view.topAnchor),
-      flutterViewController.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-    ])
-    flutterViewController.didMove(toParent: self)
   }
 }
