@@ -16,16 +16,15 @@ development build, not a medical device.
 
 ## Firebase authentication setup
 
-Firebase email/password sign-in, registration, password reset, and sign-out are
-implemented and configured for project `kinfit-c9066`. The Android and iOS app
-IDs are both `com.kinfit.kinfit`. Platform options are generated in
-`lib/firebase_options.dart`; Android's Google Services config is in
+Firebase email/password sign-in, account creation, password reset, and
+sign-out are implemented for project `kinfit-c9066`. The Android and iOS app IDs
+are both `com.kinfit.kinfit`. Platform options are generated in
+`lib/firebase_options.dart`; Android's Google Services configuration is in
 `android/app/google-services.json`.
 
-In Firebase Console, enable **Authentication > Sign-in method > Email/Password**
-to allow account sign-in and registration. After changing dependencies, run
-`flutter pub get` and launch the app again. Do not add Firebase service-account
-keys to the app repository.
+Enable Email/Password under Firebase Console > Authentication > Sign-in method
+to allow account creation and sign-in. Do not add Firebase service-account keys
+to the app repository.
 ## Implemented in this development slice
 
 - Flutter foundation, Material 3 design tokens, Riverpod app scope and GoRouter.
