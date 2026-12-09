@@ -34,7 +34,7 @@ class ChairStandTestScreen extends StatelessWidget {
         Container(
           height: 144,
           decoration: BoxDecoration(
-            color: const Color(0xFFE3EEE7),
+            color: KinfitColors.softSurface,
             borderRadius: BorderRadius.circular(23),
           ),
           child: const KinfitIcon(
@@ -64,7 +64,7 @@ class ChairStandTestScreen extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 14,
-                  backgroundColor: const Color(0xFFE3EEE7),
+                  backgroundColor: KinfitColors.softSurface,
                   child: Text(
                     '${item.key + 1}',
                     style: const TextStyle(
@@ -88,7 +88,7 @@ class ChairStandTestScreen extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(15),
           decoration: BoxDecoration(
-            color: const Color(0xFFFFF5E9),
+            color: KinfitColors.alertSurface,
             borderRadius: BorderRadius.circular(16),
           ),
           child: const Text(

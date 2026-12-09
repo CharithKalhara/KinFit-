@@ -2,25 +2,43 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
+import 'app_settings.dart';
+
 abstract final class KinfitColors {
-  static const ink = Color(0xFF172623);
-  static const muted = Color(0xFF75827D);
-  static const canvas = Color(0xFFF5F7F4);
-  static const green = Color(0xFF1F745A);
-  static const lime = Color(0xFFD7F36A);
-  static const line = Color(0xFFE4EAE5);
-  static const orange = Color(0xFFF4A261);
+  static bool get isDark => appSettings.oledDarkMode;
+  static Color get ink =>
+      isDark ? const Color(0xFFF5F5F5) : const Color(0xFF191919);
+  static Color get muted =>
+      isDark ? const Color(0xFFACACAC) : const Color(0xFF6F7378);
+  static Color get canvas =>
+      isDark ? const Color(0xFF000000) : const Color(0xFFF4F5F6);
+  static const green = Color(0xFFF85606);
+  static const lime = Color(0xFFFFD166);
+  static Color get line =>
+      isDark ? const Color(0xFF282828) : const Color(0xFFE5E5E5);
+  static Color get surface => isDark ? const Color(0xFF101010) : Colors.white;
+  static Color get raisedSurface =>
+      isDark ? const Color(0xFF191919) : Colors.white;
+  static Color get softSurface =>
+      isDark ? const Color(0xFF17120F) : const Color(0xFFEAF2ED);
+  static Color get softOrange =>
+      isDark ? const Color(0xFF24150D) : const Color(0xFFFFF1EB);
+  static Color get alertSurface =>
+      isDark ? const Color(0xFF2B1712) : const Color(0xFFFFF5E9);
+  static const orange = Color(0xFFF85606);
 }
 
 final _isIOS = defaultTargetPlatform == TargetPlatform.iOS;
 
-final kinfitTheme = ThemeData(
+ThemeData get kinfitTheme => ThemeData(
   useMaterial3: true,
+  brightness: KinfitColors.isDark ? Brightness.dark : Brightness.light,
   fontFamily: _isIOS ? 'CupertinoSystemText' : null,
   // Keep Flutter's platform-aware defaults (including iOS route transitions,
   // text selection handles, switches, and scroll physics) enabled.
   platform: defaultTargetPlatform,
   cupertinoOverrideTheme: CupertinoThemeData(
+    brightness: KinfitColors.isDark ? Brightness.dark : Brightness.light,
     primaryColor: KinfitColors.green,
     scaffoldBackgroundColor: KinfitColors.canvas,
     textTheme: CupertinoTextThemeData(
@@ -47,13 +65,13 @@ final kinfitTheme = ThemeData(
       ),
     ),
   ),
-  scaffoldBackgroundColor: defaultTargetPlatform == TargetPlatform.iOS
-      ? const Color(0xFFF2F2F7)
-      : KinfitColors.canvas,
+  scaffoldBackgroundColor: KinfitColors.canvas,
   colorScheme: ColorScheme.fromSeed(
     seedColor: KinfitColors.green,
     primary: KinfitColors.green,
-    surface: Colors.white,
+    brightness: KinfitColors.isDark ? Brightness.dark : Brightness.light,
+    surface: KinfitColors.surface,
+    onSurface: KinfitColors.ink,
     error: const Color(0xFFB84237),
   ),
   textTheme: TextTheme(
@@ -99,9 +117,7 @@ final kinfitTheme = ThemeData(
     ),
   ),
   appBarTheme: AppBarTheme(
-    backgroundColor: defaultTargetPlatform == TargetPlatform.iOS
-        ? Colors.white
-        : KinfitColors.canvas,
+    backgroundColor: KinfitColors.surface,
     foregroundColor: KinfitColors.ink,
     elevation: 0,
     scrolledUnderElevation: 0,
@@ -115,7 +131,7 @@ final kinfitTheme = ThemeData(
   ),
   navigationBarTheme: NavigationBarThemeData(
     height: 68,
-    backgroundColor: Colors.white,
+    backgroundColor: KinfitColors.surface,
     indicatorColor: KinfitColors.green.withValues(alpha: .1),
     labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
     elevation: 0,
@@ -154,19 +170,19 @@ final kinfitTheme = ThemeData(
   ),
   inputDecorationTheme: InputDecorationTheme(
     filled: true,
-    fillColor: Colors.white,
+    fillColor: KinfitColors.surface,
     contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(_isIOS ? 12 : 14),
       borderSide: _isIOS
           ? BorderSide.none
-          : const BorderSide(color: KinfitColors.line),
+          : BorderSide(color: KinfitColors.line),
     ),
     enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(_isIOS ? 12 : 14),
       borderSide: _isIOS
           ? BorderSide.none
-          : const BorderSide(color: KinfitColors.line),
+          : BorderSide(color: KinfitColors.line),
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(

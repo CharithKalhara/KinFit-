@@ -534,7 +534,7 @@ class _WorkoutScreenState extends State<WorkoutScreen>
     Container(
       height: 225,
       decoration: BoxDecoration(
-        color: const Color(0xFFE4ECE6),
+        color: KinfitColors.softSurface,
         borderRadius: BorderRadius.circular(22),
       ),
       clipBehavior: Clip.antiAlias,
@@ -564,7 +564,7 @@ class _WorkoutScreenState extends State<WorkoutScreen>
     Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: KinfitColors.surface,
         borderRadius: BorderRadius.circular(16),
       ),
       child: const Row(
@@ -712,7 +712,7 @@ class _WorkoutScreenState extends State<WorkoutScreen>
     Container(
       padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF5E9),
+        color: KinfitColors.alertSurface,
         borderRadius: BorderRadius.circular(16),
       ),
       child: const Row(
@@ -778,7 +778,7 @@ class _WorkoutScreenState extends State<WorkoutScreen>
   Widget _metric(String label, String value, String sub) => Container(
     padding: const EdgeInsets.all(15),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: KinfitColors.surface,
       borderRadius: BorderRadius.circular(17),
     ),
     child: Column(
@@ -811,7 +811,7 @@ class _WorkoutScreenState extends State<WorkoutScreen>
               padding: const EdgeInsets.only(bottom: 3),
               child: Text(
                 sub,
-                style: const TextStyle(color: KinfitColors.muted, fontSize: 10),
+                style: TextStyle(color: KinfitColors.muted, fontSize: 10),
               ),
             ),
           ],

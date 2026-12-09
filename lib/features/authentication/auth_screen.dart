@@ -229,7 +229,11 @@ class _AuthScreenState extends State<AuthScreen> {
   Widget _messageBox(String message, {required bool isError}) => Container(
     padding: const EdgeInsets.all(13),
     decoration: BoxDecoration(
-      color: isError ? const Color(0xFFFFEFEA) : const Color(0xFFEAF2ED),
+      color: isError
+          ? (KinfitColors.isDark
+                ? const Color(0xFF2B1712)
+                : const Color(0xFFFFEFEA))
+          : KinfitColors.softSurface,
       borderRadius: BorderRadius.circular(14),
     ),
     child: Text(

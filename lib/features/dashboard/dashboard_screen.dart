@@ -166,9 +166,9 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
             IconButton(
               tooltip: 'Profile',
               onPressed: () => context.push('/profile'),
-              icon: const CircleAvatar(
+              icon: CircleAvatar(
                 radius: 17,
-                backgroundColor: Color(0xFFE2EAE4),
+                backgroundColor: KinfitColors.softSurface,
                 child: KinfitIcon(
                   Icons.person_outline,
                   color: KinfitColors.green,
@@ -358,7 +358,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
   Widget _statCard(String label, String value, IconData icon) => Container(
     padding: const EdgeInsets.all(13),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: KinfitColors.surface,
       borderRadius: BorderRadius.circular(17),
       border: Border.all(color: KinfitColors.line),
     ),
@@ -391,7 +391,9 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
   Widget _modeCard() => Container(
     padding: const EdgeInsets.all(17),
     decoration: BoxDecoration(
-      color: const Color(0xFF1A382F),
+      color: KinfitColors.isDark
+          ? KinfitColors.raisedSurface
+          : const Color(0xFF1A382F),
       borderRadius: BorderRadius.circular(22),
     ),
     child: Row(
@@ -432,7 +434,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
                     ? 'Your training space'
                     : 'Comfort comes first',
                 style: const TextStyle(
-                  color: Colors.white,
+                  color: KinfitColors.isDark ? KinfitColors.ink : Colors.white,
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
                 ),
@@ -444,11 +446,16 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
             ? CupertinoButton(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 onPressed: () => _showModePicker(context),
-                child: const KinfitIcon(Icons.more_horiz, color: Colors.white),
+                child: KinfitIcon(
+                  Icons.more_horiz,
+                  color: KinfitColors.isDark ? KinfitColors.ink : Colors.white,
+                ),
               )
             : PopupMenuButton<UserMode>(
                 tooltip: 'Change mode',
-                iconColor: Colors.white,
+                iconColor: KinfitColors.isDark
+                    ? KinfitColors.ink
+                    : Colors.white,
                 onSelected: (value) => unawaited(_selectMode(value)),
                 itemBuilder: (_) => const [
                   PopupMenuItem(
@@ -499,7 +506,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
     child: Container(
       padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF5E9),
+        color: KinfitColors.alertSurface,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
@@ -541,7 +548,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
     child: Container(
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: KinfitColors.surface,
         borderRadius: BorderRadius.circular(17),
         border: Border.all(color: KinfitColors.line),
       ),
@@ -576,7 +583,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
 
   Widget _exerciseTile(BuildContext context, Exercise exercise) => Container(
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: KinfitColors.surface,
       borderRadius: BorderRadius.circular(18),
     ),
     child: KinfitTap(
@@ -594,7 +601,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
               width: 52,
               height: 52,
               decoration: BoxDecoration(
-                color: const Color(0xFFEAF2ED),
+                color: KinfitColors.softSurface,
                 borderRadius: BorderRadius.circular(15),
               ),
               child: KinfitIcon(
@@ -642,7 +649,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
   Widget _privacyNote() => Container(
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: KinfitColors.surface,
       borderRadius: BorderRadius.circular(16),
     ),
     child: const Row(
@@ -689,7 +696,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
               return Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: KinfitColors.surface,
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Column(
@@ -720,7 +727,9 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
                 Container(
                   padding: const EdgeInsets.all(17),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1A382F),
+                    color: KinfitColors.isDark
+                        ? KinfitColors.raisedSurface
+                        : const Color(0xFF1A382F),
                     borderRadius: BorderRadius.circular(19),
                   ),
                   child: Row(
@@ -735,8 +744,8 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
                         child: Text(
                           '${records.length} completed ${records.length == 1 ? 'session' : 'sessions'}',
                           softWrap: true,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: KinfitColors.ink,
                             fontWeight: FontWeight.w700,
                             fontSize: 17,
                           ),
@@ -751,7 +760,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
                     margin: const EdgeInsets.only(bottom: 10),
                     padding: const EdgeInsets.all(15),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: KinfitColors.surface,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Column(
@@ -807,7 +816,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
                     vertical: 15,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: KinfitColors.surface,
                     borderRadius: BorderRadius.circular(13),
                   ),
                   child: const Row(
@@ -838,7 +847,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
   Widget _recordMetric(String label) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
     decoration: BoxDecoration(
-      color: const Color(0xFFEAF2ED),
+      color: KinfitColors.softSurface,
       borderRadius: BorderRadius.circular(20),
     ),
     child: Text(

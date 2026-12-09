@@ -91,7 +91,7 @@ class _HealthCheckScreenState extends State<HealthCheckScreen> {
                     vertical: 14,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: KinfitColors.surface,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
                       color: _condition == answer
@@ -127,10 +127,10 @@ class _HealthCheckScreenState extends State<HealthCheckScreen> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: const Color(0xFFFFEFEA),
+                color: KinfitColors.softOrange,
                 borderRadius: BorderRadius.circular(15),
               ),
-              child: const Text(
+              child: Text(
                 'Please follow your healthcare professional’s guidance. Kinfit cannot assess symptoms or advise whether exercise is medically appropriate.',
                 style: TextStyle(color: KinfitColors.ink, height: 1.4),
               ),

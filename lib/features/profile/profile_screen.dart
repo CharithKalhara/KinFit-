@@ -34,14 +34,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: KinfitColors.surface,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Row(
               children: [
-                const CircleAvatar(
+                CircleAvatar(
                   radius: 27,
-                  backgroundColor: Color(0xFFE3EEE7),
+                  backgroundColor: KinfitColors.softSurface,
                   child: KinfitIcon(
                     Icons.person_outline,
                     color: KinfitColors.green,
@@ -91,12 +91,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     value: appSettings.largeText,
                     onChanged: appSettings.setLargeText,
                   ),
+                  const Divider(height: 1, indent: 54),
+                  _PreferenceToggle(
+                    title: 'OLED dark mode',
+                    subtitle: 'Use a true-black background',
+                    icon: Icons.dark_mode_outlined,
+                    value: appSettings.oledDarkMode,
+                    onChanged: appSettings.setOledDarkMode,
+                  ),
                 ],
               );
               if (Theme.of(context).platform == TargetPlatform.iOS) {
                 return Container(
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: KinfitColors.surface,
                     borderRadius: BorderRadius.circular(14),
                   ),
                   clipBehavior: Clip.antiAlias,
@@ -112,7 +120,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: KinfitColors.surface,
               borderRadius: BorderRadius.circular(17),
             ),
             child: Column(
@@ -145,7 +153,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
           const SizedBox(height: 20),
-          const Text(
+          Text(
             'KinFit • Development build',
             textAlign: TextAlign.center,
             style: TextStyle(color: KinfitColors.muted, fontSize: 12),

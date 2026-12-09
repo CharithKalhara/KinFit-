@@ -234,7 +234,7 @@ class KinfitScaffold extends StatelessWidget {
           ? pageBar.cupertinoNavigationBar
           : null,
       backgroundColor:
-          backgroundColor ?? CupertinoColors.systemGroupedBackground,
+          backgroundColor ?? Theme.of(context).scaffoldBackgroundColor,
       // Kinfit's iOS tab bar is hosted by the native window above Flutter.
       // The view controller contributes the tab row to its safe area while
       // that bar is visible, so scroll content must honor the bottom inset.
@@ -274,7 +274,7 @@ class KinfitAppBar extends StatelessWidget implements PreferredSizeWidget {
         trailing: actions.isEmpty
             ? null
             : Row(mainAxisSize: MainAxisSize.min, children: actions),
-        backgroundColor: Colors.white.withValues(alpha: .92),
+        backgroundColor: KinfitColors.surface.withValues(alpha: .96),
         border: const Border(
           bottom: BorderSide(color: KinfitColors.line, width: .35),
         ),

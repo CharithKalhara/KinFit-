@@ -173,7 +173,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         width: 210,
                         height: 210,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE5EEE8),
+                          color: KinfitColors.softSurface,
                           borderRadius: BorderRadius.circular(60),
                         ),
                         child: index == 0
@@ -292,7 +292,7 @@ class _ModePickerState extends State<_ModePicker> {
     child: Container(
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: KinfitColors.surface,
         borderRadius: BorderRadius.circular(17),
         border: Border.all(
           color: _mode == mode ? KinfitColors.green : KinfitColors.line,

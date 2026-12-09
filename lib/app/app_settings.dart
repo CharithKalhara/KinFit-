@@ -6,11 +6,13 @@ final appSettings = AppSettings();
 class AppSettings extends ChangeNotifier {
   bool largeText = false;
   bool voiceFeedback = true;
+  bool oledDarkMode = false;
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
     largeText = prefs.getBool('kinfit.largeText') ?? false;
     voiceFeedback = prefs.getBool('kinfit.voice') ?? true;
+    oledDarkMode = prefs.getBool('kinfit.oledDarkMode') ?? false;
   }
 
   Future<void> setLargeText(bool value) async {
@@ -25,5 +27,12 @@ class AppSettings extends ChangeNotifier {
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('kinfit.voice', value);
+  }
+
+  Future<void> setOledDarkMode(bool value) async {
+    oledDarkMode = value;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('kinfit.oledDarkMode', value);
   }
 }

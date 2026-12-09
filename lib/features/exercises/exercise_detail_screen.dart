@@ -22,7 +22,7 @@ class ExerciseDetailScreen extends StatelessWidget {
           Container(
             height: 170,
             decoration: BoxDecoration(
-              color: const Color(0xFFE3EEE7),
+              color: KinfitColors.softSurface,
               borderRadius: BorderRadius.circular(24),
             ),
             child: KinfitIcon(
@@ -63,7 +63,7 @@ class ExerciseDetailScreen extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 14,
-                    backgroundColor: const Color(0xFFE3EEE7),
+                    backgroundColor: KinfitColors.softSurface,
                     child: Text(
                       '${entry.key + 1}',
                       style: const TextStyle(
@@ -88,7 +88,7 @@ class ExerciseDetailScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(15),
             decoration: BoxDecoration(
-              color: const Color(0xFFFFF5E9),
+              color: KinfitColors.alertSurface,
               borderRadius: BorderRadius.circular(16),
             ),
             child: Text(

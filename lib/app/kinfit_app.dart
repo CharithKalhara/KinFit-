@@ -76,14 +76,14 @@ class KinfitApp extends StatelessWidget {
   const KinfitApp({super.key});
 
   @override
-  Widget build(BuildContext context) => MaterialApp.router(
-    title: 'KinFit',
-    debugShowCheckedModeBanner: false,
-    theme: kinfitTheme,
-    routerConfig: _router,
-    builder: (context, child) => AnimatedBuilder(
-      animation: appSettings,
-      builder: (context, _) {
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: appSettings,
+    builder: (context, _) => MaterialApp.router(
+      title: 'KinFit',
+      debugShowCheckedModeBanner: false,
+      theme: kinfitTheme,
+      routerConfig: _router,
+      builder: (context, child) {
         final media = MediaQuery.of(context);
         return MediaQuery(
           data: media.copyWith(
