@@ -8,9 +8,11 @@ development build, not a medical device.
 
 1. Install Flutter 3.44 or newer, an Android toolchain, and target Android 9 / API 28 or later. iOS builds target iOS 15 or later and require macOS with Xcode.
 2. From this directory run `flutter pub get`.
-3. The verified Pose Landmarker model is bundled at `assets/mediapipe/`.
-   To re-bundle it after changing the MediaPipe model selection, run
-   `dart run mediapipe_core:bundle_models`.
+3. The MediaPipe Pose Landmarker Full model is bundled at
+   `assets/mediapipe/pose_landmarker_full.task` and verified against its
+   SHA-256 checksum. Pose inference runs on device. Google reports higher
+   landmark accuracy than Lite; Full keeps CPU performance suitable for
+   real-time coaching compared with the heavier variant.
 4. Run `flutter run` on an Android device or emulator. Camera access is asked
    only when a user opens workout preparation.
 
@@ -50,7 +52,7 @@ to the app repository.
 - [x] New Flutter project and Android/iOS scaffolding
 - [x] New brand theme and navigable first-run experience
 - [x] Supported exercise instructions and local check-ins
-- [x] On-device MediaPipe model bundling and camera inference pipeline
+- [x] On-device MediaPipe Full model and camera inference pipeline
 - [x] Skeleton visualization, confidence gating, movement counting, local history
 - [x] Core movement unit tests
 - [x] Firebase email/password authentication, registration, reset, and sign-out

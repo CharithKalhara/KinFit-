@@ -93,7 +93,10 @@ class _AuthScreenState extends State<AuthScreen> {
       AuthPage.reset => 'We’ll send a reset link if an account exists.',
     };
     return Scaffold(
-      appBar: AppBar(title: const Text('Account')),
+      appBar: KinfitAppBar(
+        title: const Text('Account'),
+        useCupertino: Theme.of(context).platform == TargetPlatform.iOS,
+      ),
       body: SafeArea(
         child: Form(
           key: _formKey,
@@ -188,24 +191,22 @@ class _AuthScreenState extends State<AuthScreen> {
               ),
               if (widget.page == AuthPage.login)
                 Center(
-                  child: TextButton(
+                  child: KinfitTextButton(
                     onPressed: () => context.push('/auth/reset'),
-                    child: const Text('Forgot password?'),
+                    label: 'Forgot password?',
                   ),
                 ),
               if (widget.page != AuthPage.reset)
                 Center(
-                  child: TextButton(
+                  child: KinfitTextButton(
                     onPressed: () => context.push(
                       widget.page == AuthPage.login
                           ? '/auth/register'
                           : '/auth/login',
                     ),
-                    child: Text(
-                      widget.page == AuthPage.login
-                          ? 'New to Kinfit? Create an account'
-                          : 'Already have an account? Sign in',
-                    ),
+                    label: widget.page == AuthPage.login
+                        ? 'New to Kinfit? Create an account'
+                        : 'Already have an account? Sign in',
                   ),
                 ),
               const SizedBox(height: 18),

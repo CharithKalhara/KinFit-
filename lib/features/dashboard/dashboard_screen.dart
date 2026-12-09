@@ -47,7 +47,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget build(BuildContext context) {
     final titles = ['Today', 'Move library', 'Your progress', 'Profile'];
     return Scaffold(
-      appBar: AppBar(
+      appBar: KinfitAppBar(
         title: Row(
           children: [
             Container(
@@ -68,20 +68,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ],
         ),
         actions: [
-          IconButton(
-            tooltip: 'Profile',
-            onPressed: () => context.push('/profile'),
-            icon: const CircleAvatar(
-              radius: 17,
-              backgroundColor: Color(0xFFE2EAE4),
-              child: KinfitIcon(
-                Icons.person_outline,
-                color: KinfitColors.green,
-                size: 20,
+          if (Theme.of(context).platform == TargetPlatform.iOS)
+            CupertinoButton(
+              padding: EdgeInsets.zero,
+              onPressed: () => context.push('/profile'),
+              child: const KinfitIcon(Icons.person_outline),
+            )
+          else
+            IconButton(
+              tooltip: 'Profile',
+              onPressed: () => context.push('/profile'),
+              icon: const CircleAvatar(
+                radius: 17,
+                backgroundColor: Color(0xFFE2EAE4),
+                child: KinfitIcon(
+                  Icons.person_outline,
+                  color: KinfitColors.green,
+                  size: 20,
+                ),
               ),
             ),
-          ),
         ],
+        useCupertino: Theme.of(context).platform == TargetPlatform.iOS,
       ),
       body: _tab == 0 ? _home(context) : _secondary(context, titles[_tab]),
       bottomNavigationBar: Theme.of(context).platform == TargetPlatform.iOS
@@ -90,8 +98,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
               onTap: (value) => setState(() => _tab = value),
               activeColor: KinfitColors.green,
               inactiveColor: KinfitColors.muted,
-              backgroundColor: Colors.white,
-              iconSize: 21,
+              backgroundColor: Colors.white.withValues(alpha: .9),
+              height: 60,
+              iconSize: 24,
+              border: const Border(
+                top: BorderSide(color: KinfitColors.line, width: 0.7),
+              ),
               items: const [
                 BottomNavigationBarItem(
                   icon: Icon(CupertinoIcons.house),
@@ -170,9 +182,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ],
       SectionTitle(
         'Ready when you are',
-        trailing: TextButton(
+        trailing: KinfitTextButton(
+          label: 'See all',
           onPressed: () => setState(() => _tab = 1),
-          child: const Text('See all'),
         ),
       ),
       const SizedBox(height: 12),
@@ -288,7 +300,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return '${weekdays[today.weekday - 1]}, ${months[today.month - 1]} ${today.day}';
   }
 
-  Widget _checkinCard(BuildContext context) => InkWell(
+  Widget _checkinCard(BuildContext context) => KinfitTap(
     onTap: () => context.push('/check-in'),
     borderRadius: BorderRadius.circular(20),
     child: Container(
@@ -330,7 +342,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     ),
   );
 
-  Widget _testCard(BuildContext context) => InkWell(
+  Widget _testCard(BuildContext context) => KinfitTap(
     onTap: () => context.push('/chair-stand-test'),
     borderRadius: BorderRadius.circular(17),
     child: Container(
@@ -369,10 +381,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
     ),
   );
 
-  Widget _exerciseTile(BuildContext context, Exercise exercise) => Material(
-    color: Colors.white,
-    borderRadius: BorderRadius.circular(18),
-    child: InkWell(
+  Widget _exerciseTile(BuildContext context, Exercise exercise) => Container(
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
+    ),
+    child: KinfitTap(
       onTap: () => context.push('/exercise/${exercise.id}'),
       borderRadius: BorderRadius.circular(18),
       child: Container(
@@ -475,7 +489,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           builder: (context, snapshot) {
             final records = snapshot.data ?? [];
             if (snapshot.connectionState == ConnectionState.waiting)
-              return const Center(child: CircularProgressIndicator());
+              return const Center(child: KinfitProgressIndicator());
             if (records.isEmpty) {
               return Container(
                 padding: const EdgeInsets.all(20),

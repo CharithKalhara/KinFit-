@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -75,24 +76,38 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 9),
           AnimatedBuilder(
             animation: appSettings,
-            builder: (context, _) => Column(
-              children: [
-                SwitchListTile(
-                  value: appSettings.voiceFeedback,
-                  onChanged: appSettings.setVoiceFeedback,
-                  title: const Text('Voice guidance'),
-                  subtitle: const Text('Spoken cues during movement'),
-                  secondary: const KinfitIcon(Icons.volume_up_outlined),
-                ),
-                SwitchListTile(
-                  value: appSettings.largeText,
-                  onChanged: appSettings.setLargeText,
-                  title: const Text('Larger text'),
-                  subtitle: const Text('Use more readable text sizes'),
-                  secondary: const KinfitIcon(Icons.text_fields),
-                ),
-              ],
-            ),
+            builder: (context, _) {
+              final preferences = Column(
+                children: [
+                  _PreferenceToggle(
+                    title: 'Voice guidance',
+                    subtitle: 'Spoken cues during movement',
+                    icon: Icons.volume_up_outlined,
+                    value: appSettings.voiceFeedback,
+                    onChanged: appSettings.setVoiceFeedback,
+                  ),
+                  const Divider(height: 1, indent: 54),
+                  _PreferenceToggle(
+                    title: 'Larger text',
+                    subtitle: 'Use more readable text sizes',
+                    icon: Icons.text_fields,
+                    value: appSettings.largeText,
+                    onChanged: appSettings.setLargeText,
+                  ),
+                ],
+              );
+              if (Theme.of(context).platform == TargetPlatform.iOS) {
+                return Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: preferences,
+                );
+              }
+              return preferences;
+            },
           ),
           const SizedBox(height: 16),
           const SectionTitle('Privacy & safety'),
@@ -136,19 +151,96 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           const SizedBox(height: 16),
           if (user == null)
-            OutlinedButton.icon(
+            _accountButton(
+              context,
+              label: 'Sign in or create account',
+              icon: Icons.login_rounded,
               onPressed: () => context.push('/auth/login'),
-              icon: const KinfitIcon(Icons.login_rounded),
-              label: const Text('Sign in or create account'),
             )
           else
-            OutlinedButton.icon(
+            _accountButton(
+              context,
+              label: 'Sign out',
+              icon: Icons.logout_rounded,
               onPressed: _signOut,
-              icon: const KinfitIcon(Icons.logout_rounded),
-              label: const Text('Sign out'),
             ),
         ],
       ),
+    );
+  }
+
+  Widget _accountButton(
+    BuildContext context, {
+    required String label,
+    required IconData icon,
+    required VoidCallback onPressed,
+  }) {
+    if (Theme.of(context).platform == TargetPlatform.iOS) {
+      return CupertinoButton(
+        onPressed: onPressed,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [KinfitIcon(icon), const SizedBox(width: 8), Text(label)],
+        ),
+      );
+    }
+    return OutlinedButton.icon(
+      onPressed: onPressed,
+      icon: KinfitIcon(icon),
+      label: Text(label),
+    );
+  }
+}
+
+class _PreferenceToggle extends StatelessWidget {
+  const _PreferenceToggle({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    if (Theme.of(context).platform == TargetPlatform.iOS) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        child: Row(
+          children: [
+            KinfitIcon(icon, color: KinfitColors.muted),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: const TextStyle(color: KinfitColors.ink)),
+                  const SizedBox(height: 2),
+                  Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
+                ],
+              ),
+            ),
+            CupertinoSwitch(
+              value: value,
+              activeTrackColor: KinfitColors.green,
+              onChanged: onChanged,
+            ),
+          ],
+        ),
+      );
+    }
+    return SwitchListTile(
+      value: value,
+      onChanged: onChanged,
+      title: Text(title),
+      subtitle: Text(subtitle),
+      secondary: KinfitIcon(icon),
     );
   }
 }

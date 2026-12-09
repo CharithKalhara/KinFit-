@@ -21,7 +21,9 @@ final kinfitTheme = ThemeData(
     primaryColor: KinfitColors.green,
     scaffoldBackgroundColor: KinfitColors.canvas,
   ),
-  scaffoldBackgroundColor: KinfitColors.canvas,
+  scaffoldBackgroundColor: defaultTargetPlatform == TargetPlatform.iOS
+      ? const Color(0xFFF2F2F7)
+      : KinfitColors.canvas,
   colorScheme: ColorScheme.fromSeed(
     seedColor: KinfitColors.green,
     primary: KinfitColors.green,
@@ -61,7 +63,9 @@ final kinfitTheme = ThemeData(
     ),
   ),
   appBarTheme: AppBarTheme(
-    backgroundColor: KinfitColors.canvas,
+    backgroundColor: defaultTargetPlatform == TargetPlatform.iOS
+        ? Colors.white
+        : KinfitColors.canvas,
     foregroundColor: KinfitColors.ink,
     elevation: 0,
     scrolledUnderElevation: 0,
@@ -93,7 +97,11 @@ final kinfitTheme = ThemeData(
   filledButtonTheme: FilledButtonThemeData(
     style: FilledButton.styleFrom(
       minimumSize: const Size(44, 50),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(
+          defaultTargetPlatform == TargetPlatform.iOS ? 13 : 15,
+        ),
+      ),
       tapTargetSize: MaterialTapTargetSize.padded,
     ),
   ),
@@ -111,15 +119,21 @@ final kinfitTheme = ThemeData(
     fillColor: Colors.white,
     contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
     border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(
+        defaultTargetPlatform == TargetPlatform.iOS ? 12 : 14,
+      ),
       borderSide: const BorderSide(color: KinfitColors.line),
     ),
     enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(
+        defaultTargetPlatform == TargetPlatform.iOS ? 12 : 14,
+      ),
       borderSide: const BorderSide(color: KinfitColors.line),
     ),
     focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(
+        defaultTargetPlatform == TargetPlatform.iOS ? 12 : 14,
+      ),
       borderSide: const BorderSide(color: KinfitColors.green, width: 1.5),
     ),
   ),

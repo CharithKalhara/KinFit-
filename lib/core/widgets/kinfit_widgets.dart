@@ -6,6 +6,71 @@ import 'platform_icon.dart';
 
 export 'platform_icon.dart' show KinfitIcon;
 
+class KinfitTap extends StatelessWidget {
+  const KinfitTap({
+    super.key,
+    required this.onTap,
+    required this.child,
+    this.borderRadius,
+  });
+
+  final VoidCallback onTap;
+  final Widget child;
+  final BorderRadius? borderRadius;
+
+  @override
+  Widget build(BuildContext context) {
+    if (Theme.of(context).platform == TargetPlatform.iOS) {
+      return CupertinoButton(
+        onPressed: onTap,
+        padding: EdgeInsets.zero,
+        minimumSize: Size.zero,
+        borderRadius: borderRadius ?? BorderRadius.zero,
+        pressedOpacity: .68,
+        child: child,
+      );
+    }
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(onTap: onTap, borderRadius: borderRadius, child: child),
+    );
+  }
+}
+
+class KinfitTextButton extends StatelessWidget {
+  const KinfitTextButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    if (Theme.of(context).platform == TargetPlatform.iOS) {
+      return CupertinoButton(
+        onPressed: onPressed,
+        minimumSize: Size.zero,
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+        child: Text(label),
+      );
+    }
+    return TextButton(onPressed: onPressed, child: Text(label));
+  }
+}
+
+class KinfitProgressIndicator extends StatelessWidget {
+  const KinfitProgressIndicator({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      Theme.of(context).platform == TargetPlatform.iOS
+      ? const CupertinoActivityIndicator()
+      : const CircularProgressIndicator();
+}
+
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
     super.key,
@@ -97,9 +162,48 @@ class AppPage extends StatelessWidget {
   final Widget? action;
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(title), actions: [?action]),
+    appBar: KinfitAppBar(
+      title: Text(title),
+      actions: [if (action != null) action!],
+      useCupertino: Theme.of(context).platform == TargetPlatform.iOS,
+    ),
     body: child,
   );
+}
+
+/// A single navigation bar that uses native Cupertino navigation on iOS and
+/// Material app bars on Android.
+class KinfitAppBar extends StatelessWidget implements PreferredSizeWidget {
+  const KinfitAppBar({
+    super.key,
+    required this.title,
+    this.actions = const [],
+    this.useCupertino = false,
+  });
+
+  final Widget title;
+  final List<Widget> actions;
+  final bool useCupertino;
+
+  @override
+  Size get preferredSize => Size.fromHeight(useCupertino ? 44 : kToolbarHeight);
+
+  @override
+  Widget build(BuildContext context) {
+    if (useCupertino) {
+      return CupertinoNavigationBar(
+        middle: title,
+        trailing: actions.isEmpty
+            ? null
+            : Row(mainAxisSize: MainAxisSize.min, children: actions),
+        backgroundColor: Colors.white.withValues(alpha: .92),
+        border: const Border(
+          bottom: BorderSide(color: KinfitColors.line, width: .35),
+        ),
+      );
+    }
+    return AppBar(title: title, actions: actions);
+  }
 }
 
 class InfoPill extends StatelessWidget {

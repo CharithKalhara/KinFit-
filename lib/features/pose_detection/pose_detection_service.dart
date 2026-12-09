@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:camera/camera.dart';
+import 'package:flutter/services.dart';
 import 'package:mediapipe_vision/mediapipe_vision.dart';
 
 class PosePoint {
@@ -32,9 +34,15 @@ class PoseDetectionService {
 
   Future<void> initialize({bool requireFullBody = true}) async {
     _requireFullBody = requireFullBody;
+    final modelData = await rootBundle.load(
+      'assets/mediapipe/pose_landmarker_full.task',
+    );
     _landmarker = await PoseLandmarker.create(
       PoseLandmarkerOptions(
-        model: VisionModels.poseLandmarker,
+        modelBytes: modelData.buffer.asUint8List(
+          modelData.offsetInBytes,
+          modelData.lengthInBytes,
+        ),
         runningMode: RunningMode.liveStream,
         numPoses: 1,
         minPoseDetectionConfidence: .55,
@@ -129,8 +137,23 @@ class PoseDetectionService {
       [11, 13, 15],
       [12, 14, 16],
     ];
+    double distance(int first, int second) {
+      final dx = points[first].x - points[second].x;
+      final dy = points[first].y - points[second].y;
+      return math.sqrt(dx * dx + dy * dy);
+    }
+
+    final shouldersSeparated =
+        visible(11) && visible(12) && distance(11, 12) >= .08;
     final armConfidence = arms
-        .where((side) => side.every(visible))
+        .where(
+          (side) =>
+              shouldersSeparated &&
+              side.every(visible) &&
+              distance(side[0], side[1]) >= .055 &&
+              distance(side[1], side[2]) >= .055 &&
+              distance(side[0], side[2]) >= .13,
+        )
         .map(averageConfidence)
         .fold<double>(0, (best, score) => score > best ? score : best);
     _frames.add(PoseFrame(points, armConfidence));

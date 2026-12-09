@@ -2,7 +2,9 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:camera/camera.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
@@ -120,7 +122,7 @@ class _WorkoutScreenState extends State<WorkoutScreen>
       final selected =
           preferredCamera ??
           cameras.firstWhere(
-            (c) => c.lensDirection == CameraLensDirection.back,
+            (c) => c.lensDirection == CameraLensDirection.front,
             orElse: () => cameras.first,
           );
       if (!_poseServiceReady) {
@@ -170,7 +172,7 @@ class _WorkoutScreenState extends State<WorkoutScreen>
       await activeCamera.startImageStream(
         (frame) => _poseService.addCameraFrame(
           frame,
-          activeCamera.description.sensorOrientation,
+          _cameraImageRotation(activeCamera),
         ),
       );
       if (!mounted || !_appForeground || requestId != _cameraRequestId) {
@@ -195,6 +197,21 @@ class _WorkoutScreenState extends State<WorkoutScreen>
     } finally {
       if (!startupDone.isCompleted) startupDone.complete();
     }
+  }
+
+  int _cameraImageRotation(CameraController camera) {
+    const rotations = {
+      DeviceOrientation.portraitUp: 0,
+      DeviceOrientation.landscapeLeft: 90,
+      DeviceOrientation.portraitDown: 180,
+      DeviceOrientation.landscapeRight: 270,
+    };
+    final deviceRotation = rotations[camera.value.deviceOrientation] ?? 0;
+    final sensor = camera.description.sensorOrientation;
+    if (camera.description.lensDirection == CameraLensDirection.front) {
+      return (sensor + deviceRotation) % 360;
+    }
+    return (sensor - deviceRotation + 360) % 360;
   }
 
   String _cameraMessage(Object error) {
@@ -381,32 +398,56 @@ class _WorkoutScreenState extends State<WorkoutScreen>
     await showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (dialogContext) => AlertDialog(
-        icon: const KinfitIcon(
-          Icons.check_circle_outline_rounded,
-          color: KinfitColors.green,
-          size: 38,
-        ),
-        title: Text(
-          widget.exercise.id == 'chair-stand-test' && _seconds < 30
-              ? 'Test ended'
-              : 'Session complete',
-        ),
-        content: Text(
-          widget.exercise.id == 'chair-stand-test'
-              ? '$repetitions chair stands in $_seconds seconds. This is an activity measurement, not a medical assessment. Saved on this device.'
-              : '$repetitions ${repetitions == 1 ? 'repetition' : 'repetitions'} · ${_formatTime(_seconds)}\nSaved on this device.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.pop(dialogContext);
-              context.pop();
-            },
-            child: const Text('Done'),
-          ),
-        ],
-      ),
+      builder: (dialogContext) =>
+          Theme.of(context).platform == TargetPlatform.iOS
+          ? CupertinoAlertDialog(
+              title: Text(
+                widget.exercise.id == 'chair-stand-test' && _seconds < 30
+                    ? 'Test ended'
+                    : 'Session complete',
+              ),
+              content: Text(
+                widget.exercise.id == 'chair-stand-test'
+                    ? '$repetitions chair stands in $_seconds seconds. This is an activity measurement, not a medical assessment. Saved on this device.'
+                    : '$repetitions ${repetitions == 1 ? 'repetition' : 'repetitions'} Â· ${_formatTime(_seconds)}\nSaved on this device.',
+              ),
+              actions: [
+                CupertinoDialogAction(
+                  isDefaultAction: true,
+                  onPressed: () {
+                    Navigator.pop(dialogContext);
+                    context.pop();
+                  },
+                  child: const Text('Done'),
+                ),
+              ],
+            )
+          : AlertDialog(
+              icon: const KinfitIcon(
+                Icons.check_circle_outline_rounded,
+                color: KinfitColors.green,
+                size: 38,
+              ),
+              title: Text(
+                widget.exercise.id == 'chair-stand-test' && _seconds < 30
+                    ? 'Test ended'
+                    : 'Session complete',
+              ),
+              content: Text(
+                widget.exercise.id == 'chair-stand-test'
+                    ? '$repetitions chair stands in $_seconds seconds. This is an activity measurement, not a medical assessment. Saved on this device.'
+                    : '$repetitions ${repetitions == 1 ? 'repetition' : 'repetitions'} · ${_formatTime(_seconds)}\nSaved on this device.',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(dialogContext);
+                    context.pop();
+                  },
+                  child: const Text('Done'),
+                ),
+              ],
+            ),
     );
   }
 
@@ -447,19 +488,20 @@ class _WorkoutScreenState extends State<WorkoutScreen>
   Widget build(BuildContext context) {
     final camera = _camera;
     return Scaffold(
-      appBar: AppBar(
+      appBar: KinfitAppBar(
         title: Text(widget.exercise.name),
+        useCupertino: Theme.of(context).platform == TargetPlatform.iOS,
         actions: [
           if (_cameraReady && camera != null)
-            IconButton(
+            _navigationAction(
               tooltip: 'Switch camera',
+              icon: Icons.cameraswitch_outlined,
               onPressed: _switchCamera,
-              icon: const KinfitIcon(Icons.cameraswitch_outlined),
             ),
-          IconButton(
+          _navigationAction(
             tooltip: 'Stop session',
+            icon: Icons.close_rounded,
             onPressed: _confirmStop,
-            icon: const KinfitIcon(Icons.close_rounded),
           ),
         ],
       ),
@@ -495,7 +537,7 @@ class _WorkoutScreenState extends State<WorkoutScreen>
       child: _camera == null
           ? Center(
               child: _loading
-                  ? const CircularProgressIndicator()
+                  ? const KinfitProgressIndicator()
                   : Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -799,24 +841,62 @@ class _WorkoutScreenState extends State<WorkoutScreen>
     }
     final shouldStop = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('End this session?'),
-        content: const Text(
-          'Your counted repetitions will be saved on this device.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Keep going'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('End session'),
-          ),
-        ],
-      ),
+      builder: (dialogContext) =>
+          Theme.of(context).platform == TargetPlatform.iOS
+          ? CupertinoAlertDialog(
+              title: const Text('End this session?'),
+              content: const Text(
+                'Your counted repetitions will be saved on this device.',
+              ),
+              actions: [
+                CupertinoDialogAction(
+                  onPressed: () => Navigator.pop(dialogContext, false),
+                  child: const Text('Keep going'),
+                ),
+                CupertinoDialogAction(
+                  isDestructiveAction: true,
+                  onPressed: () => Navigator.pop(dialogContext, true),
+                  child: const Text('End session'),
+                ),
+              ],
+            )
+          : AlertDialog(
+              title: const Text('End this session?'),
+              content: const Text(
+                'Your counted repetitions will be saved on this device.',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext, false),
+                  child: const Text('Keep going'),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.pop(dialogContext, true),
+                  child: const Text('End session'),
+                ),
+              ],
+            ),
     );
     if (shouldStop == true) await _finish();
+  }
+
+  Widget _navigationAction({
+    required String tooltip,
+    required IconData icon,
+    required VoidCallback onPressed,
+  }) {
+    if (Theme.of(context).platform == TargetPlatform.iOS) {
+      return CupertinoButton(
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        onPressed: onPressed,
+        child: KinfitIcon(icon, semanticLabel: tooltip),
+      );
+    }
+    return IconButton(
+      tooltip: tooltip,
+      onPressed: onPressed,
+      icon: KinfitIcon(icon),
+    );
   }
 
   @override

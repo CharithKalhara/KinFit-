@@ -73,7 +73,7 @@ hooks:
   user_defines:
     mediapipe_vision:
       tasks: [pose_landmarker]
-      models: [pose_landmarker]
+      models: []
 
   # To add assets to your application, add an assets section, like this:
   # assets:
