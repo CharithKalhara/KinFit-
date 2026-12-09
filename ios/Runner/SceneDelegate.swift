@@ -136,13 +136,18 @@ private final class KinfitNativeTabController: UITabBarController,
         blue: CGFloat(argb & 0xFF) / 255,
         alpha: CGFloat((argb >> 24) & 0xFF) / 255
       )
-      guard let symbol = UIImage(
+      let symbolConfiguration = UIImage.SymbolConfiguration(
+        pointSize: pointSize,
+        weight: .regular
+      )
+      let sourceSymbol = UIImage(
         systemName: name,
-        withConfiguration: UIImage.SymbolConfiguration(
-          pointSize: pointSize,
-          weight: .regular
-        )
-      )?.withTintColor(tint, renderingMode: .alwaysOriginal) else {
+        withConfiguration: symbolConfiguration
+      ) ?? UIImage(systemName: "circle", withConfiguration: symbolConfiguration)
+      guard let symbol = sourceSymbol?.withTintColor(
+        tint,
+        renderingMode: .alwaysOriginal
+      ) else {
         result(nil)
         return
       }
