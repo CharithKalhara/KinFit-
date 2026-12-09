@@ -107,39 +107,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
       body: _tab == 0 ? _home(context) : _secondary(context, titles[_tab]),
       bottomNavigationBar: Theme.of(context).platform == TargetPlatform.iOS
-          ? CupertinoTabBar(
+          ? KinfitIOS26TabBar(
               currentIndex: _tab,
               onTap: (value) => setState(() => _tab = value),
-              activeColor: KinfitColors.green,
-              inactiveColor: KinfitColors.muted,
-              backgroundColor: Colors.white.withValues(alpha: .9),
-              height: 60,
-              iconSize: 24,
-              border: const Border(
-                top: BorderSide(color: KinfitColors.line, width: 0.7),
-              ),
-              items: const [
-                BottomNavigationBarItem(
-                  icon: Icon(CupertinoIcons.house),
-                  activeIcon: Icon(CupertinoIcons.house_fill),
-                  label: 'Today',
-                ),
-                BottomNavigationBarItem(
-                  icon: Icon(CupertinoIcons.list_bullet),
-                  activeIcon: Icon(CupertinoIcons.list_bullet),
-                  label: 'Exercises',
-                ),
-                BottomNavigationBarItem(
-                  icon: Icon(CupertinoIcons.chart_bar),
-                  activeIcon: Icon(CupertinoIcons.chart_bar_fill),
-                  label: 'Progress',
-                ),
-                BottomNavigationBarItem(
-                  icon: Icon(CupertinoIcons.person),
-                  activeIcon: Icon(CupertinoIcons.person_fill),
-                  label: 'Profile',
-                ),
+              icons: const [
+                CupertinoIcons.house,
+                CupertinoIcons.list_bullet,
+                CupertinoIcons.chart_bar,
+                CupertinoIcons.person,
               ],
+              selectedIcons: const [
+                CupertinoIcons.house_fill,
+                CupertinoIcons.list_bullet,
+                CupertinoIcons.chart_bar_fill,
+                CupertinoIcons.person_fill,
+              ],
+              labels: const ['Today', 'Exercises', 'Progress', 'Profile'],
             )
           : NavigationBar(
               height: 68,

@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 
@@ -5,6 +7,87 @@ import '../../app/theme.dart';
 import 'platform_icon.dart';
 
 export 'platform_icon.dart' show KinfitIcon;
+
+/// Floating, icon-only iOS tab bar with a soft selection capsule.
+class KinfitIOS26TabBar extends StatelessWidget {
+  const KinfitIOS26TabBar({
+    super.key,
+    required this.currentIndex,
+    required this.onTap,
+    required this.icons,
+    required this.selectedIcons,
+    required this.labels,
+  });
+
+  final int currentIndex;
+  final ValueChanged<int> onTap;
+  final List<IconData> icons;
+  final List<IconData> selectedIcons;
+  final List<String> labels;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    top: false,
+    minimum: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(30),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: Container(
+          height: 62,
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: .84),
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(color: Colors.white.withValues(alpha: .8)),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x1A000000),
+                blurRadius: 22,
+                offset: Offset(0, 5),
+              ),
+            ],
+          ),
+          child: Row(
+            children: List.generate(icons.length, (index) {
+              final selected = currentIndex == index;
+              return Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: selected,
+                  label: labels[index],
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => onTap(index),
+                    child: Center(
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        curve: Curves.easeOutCubic,
+                        width: 74,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: selected
+                              ? const Color(0xFFEAEAEC)
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(25),
+                        ),
+                        child: Icon(
+                          selected ? selectedIcons[index] : icons[index],
+                          size: 25,
+                          color: const Color(0xFF151515),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }),
+          ),
+        ),
+      ),
+    ),
+  );
+}
 
 class KinfitLogoMark extends StatelessWidget {
   const KinfitLogoMark({super.key, this.size = 32, this.cornerRadius = 9});
