@@ -17,25 +17,30 @@ class SceneDelegate: FlutterSceneDelegate {
       return
     }
 
-    let tabBar = KinfitNativeTabBar(flutterViewController: flutterViewController)
+    let tabBar = KinfitNativeTabBar(
+      flutterViewController: flutterViewController,
+      window: window
+    )
     nativeTabBar = tabBar
     tabBar.install()
     window.makeKeyAndVisible()
   }
 }
 
-/// Adds a real UIKit tab bar above Flutter's root view. Keeping Flutter's
-/// original view controller as the window root avoids reparenting it through
-/// UITabBarController while UIKit still supplies the system tab appearance.
+/// Adds a real UIKit tab bar at the window level. Keeping Flutter's original
+/// view controller as the window root avoids reparenting it through
+/// UITabBarController, and the window overlay stays above Flutter's render view.
 @MainActor
 private final class KinfitNativeTabBar: NSObject, UITabBarDelegate {
   private weak var flutterViewController: FlutterViewController?
+  private weak var window: UIWindow?
   private let tabBar = UITabBar()
   private let tabChannel: FlutterMethodChannel
   private let iconChannel: FlutterMethodChannel
 
-  init(flutterViewController: FlutterViewController) {
+  init(flutterViewController: FlutterViewController, window: UIWindow) {
     self.flutterViewController = flutterViewController
+    self.window = window
     tabChannel = FlutterMethodChannel(
       name: "lk.kinfit/native_tabs",
       binaryMessenger: flutterViewController.binaryMessenger
@@ -49,7 +54,7 @@ private final class KinfitNativeTabBar: NSObject, UITabBarDelegate {
 
   func install() {
     guard let flutterViewController else { return }
-    let rootView = flutterViewController.view!
+    guard let window else { return }
     let definitions: [(String, String, String)] = [
       ("Today", "house", "house.fill"),
       ("Exercises", "list.bullet", "list.bullet"),
@@ -77,18 +82,19 @@ private final class KinfitNativeTabBar: NSObject, UITabBarDelegate {
       alpha: 1
     )
     tabBar.isHidden = true
-    rootView.addSubview(tabBar)
+    window.addSubview(tabBar)
 
-    // Reserve the tab bar row in Flutter's safe area. The UIKit tab bar then
-    // fills the home-indicator area and keeps its items above it.
+    // Keep Flutter's content above the tab bar row. The window safe area
+    // leaves the item row above the home indicator while the bar fills below.
     flutterViewController.additionalSafeAreaInsets.bottom = 0
     let tabBarTopConstraint = tabBar.topAnchor.constraint(
-      equalTo: rootView.safeAreaLayoutGuide.bottomAnchor
+      equalTo: window.safeAreaLayoutGuide.bottomAnchor,
+      constant: -49
     )
     NSLayoutConstraint.activate([
-      tabBar.leadingAnchor.constraint(equalTo: rootView.leadingAnchor),
-      tabBar.trailingAnchor.constraint(equalTo: rootView.trailingAnchor),
-      tabBar.bottomAnchor.constraint(equalTo: rootView.bottomAnchor),
+      tabBar.leadingAnchor.constraint(equalTo: window.leadingAnchor),
+      tabBar.trailingAnchor.constraint(equalTo: window.trailingAnchor),
+      tabBar.bottomAnchor.constraint(equalTo: window.bottomAnchor),
       tabBarTopConstraint,
     ])
 
@@ -108,6 +114,11 @@ private final class KinfitNativeTabBar: NSObject, UITabBarDelegate {
         flutterViewController.additionalSafeAreaInsets.bottom = visible ? 49 : 0
         flutterViewController.view.setNeedsLayout()
         flutterViewController.view.layoutIfNeeded()
+        if visible {
+          window.bringSubviewToFront(self.tabBar)
+        }
+        window.setNeedsLayout()
+        window.layoutIfNeeded()
         result(nil)
       case "setSelectedTab":
         guard let index = call.arguments as? Int,
