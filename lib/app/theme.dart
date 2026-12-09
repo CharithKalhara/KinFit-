@@ -16,12 +16,36 @@ final _isIOS = defaultTargetPlatform == TargetPlatform.iOS;
 
 final kinfitTheme = ThemeData(
   useMaterial3: true,
+  fontFamily: _isIOS ? 'CupertinoSystemText' : null,
   // Keep Flutter's platform-aware defaults (including iOS route transitions,
   // text selection handles, switches, and scroll physics) enabled.
   platform: defaultTargetPlatform,
-  cupertinoOverrideTheme: const CupertinoThemeData(
+  cupertinoOverrideTheme: CupertinoThemeData(
     primaryColor: KinfitColors.green,
     scaffoldBackgroundColor: KinfitColors.canvas,
+    textTheme: CupertinoTextThemeData(
+      primaryColor: KinfitColors.green,
+      textStyle: TextStyle(
+        fontFamily: 'CupertinoSystemText',
+        fontSize: 17,
+        letterSpacing: -.41,
+        color: KinfitColors.ink,
+      ),
+      navTitleTextStyle: TextStyle(
+        fontFamily: 'CupertinoSystemText',
+        fontSize: 17,
+        fontWeight: FontWeight.w600,
+        letterSpacing: -.41,
+        color: KinfitColors.ink,
+      ),
+      navLargeTitleTextStyle: TextStyle(
+        fontFamily: 'CupertinoSystemDisplay',
+        fontSize: 34,
+        fontWeight: FontWeight.w700,
+        letterSpacing: .38,
+        color: KinfitColors.ink,
+      ),
+    ),
   ),
   scaffoldBackgroundColor: defaultTargetPlatform == TargetPlatform.iOS
       ? const Color(0xFFF2F2F7)
@@ -98,6 +122,7 @@ final kinfitTheme = ThemeData(
     labelTextStyle: WidgetStateProperty.resolveWith(
       (states) => TextStyle(
         fontSize: 11,
+        fontFamily: _isIOS ? 'CupertinoSystemText' : null,
         fontWeight: states.contains(WidgetState.selected)
             ? FontWeight.w700
             : FontWeight.w500,

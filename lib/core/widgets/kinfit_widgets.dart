@@ -151,7 +151,13 @@ class PrimaryButton extends StatelessWidget {
         style: FilledButton.styleFrom(
           backgroundColor: KinfitColors.green,
           foregroundColor: Colors.white,
-          textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+          textStyle: TextStyle(
+            fontWeight: FontWeight.w700,
+            fontSize: 15,
+            fontFamily: Theme.of(context).platform == TargetPlatform.iOS
+                ? 'CupertinoSystemText'
+                : null,
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(17),
           ),
