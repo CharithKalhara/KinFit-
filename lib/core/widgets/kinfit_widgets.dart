@@ -224,7 +224,12 @@ class KinfitScaffold extends StatelessWidget {
           : null,
       backgroundColor:
           backgroundColor ?? CupertinoColors.systemGroupedBackground,
-      child: body,
+      // Kinfit's iOS tab bar is hosted by the native window above Flutter.
+      // The view controller contributes the tab row to its safe area while
+      // that bar is visible, so scroll content must honor the bottom inset.
+      // SafeArea removes already-consumed insets, keeping nested safe areas
+      // (such as the workout screen) from stacking extra space.
+      child: SafeArea(bottom: true, child: body),
     );
   }
 }

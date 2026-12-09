@@ -89,7 +89,12 @@ class KinfitApp extends StatelessWidget {
           data: media.copyWith(
             textScaler: TextScaler.linear(appSettings.largeText ? 1.18 : 1),
           ),
-          child: child ?? const SizedBox.shrink(),
+          child: DefaultTextStyle.merge(
+            // Keep platform text-decoration defaults from adding visible
+            // underline/highlight artifacts to ordinary Kinfit copy.
+            style: const TextStyle(decoration: TextDecoration.none),
+            child: child ?? const SizedBox.shrink(),
+          ),
         );
       },
     ),
