@@ -295,7 +295,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
             ? CupertinoButton(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 onPressed: () => _showModePicker(context),
-                child: const Icon(CupertinoIcons.ellipsis, color: Colors.white),
+                child: const KinfitIcon(Icons.more_horiz, color: Colors.white),
               )
             : PopupMenuButton<UserMode>(
                 tooltip: 'Change mode',

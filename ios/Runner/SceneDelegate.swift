@@ -31,11 +31,16 @@ private final class KinfitNativeTabController: UITabBarController,
 {
   private let flutterViewController: FlutterViewController
   private let channel: FlutterMethodChannel
+  private let iconChannel: FlutterMethodChannel
 
   init(flutterViewController: FlutterViewController) {
     self.flutterViewController = flutterViewController
     self.channel = FlutterMethodChannel(
       name: "lk.kinfit/native_tabs",
+      binaryMessenger: flutterViewController.binaryMessenger
+    )
+    self.iconChannel = FlutterMethodChannel(
+      name: "lk.kinfit/native_icons",
       binaryMessenger: flutterViewController.binaryMessenger
     )
     super.init(nibName: nil, bundle: nil)
@@ -109,6 +114,57 @@ private final class KinfitNativeTabController: UITabBarController,
         result(nil)
       default:
         result(FlutterMethodNotImplemented)
+      }
+    }
+
+    iconChannel.setMethodCallHandler { call, result in
+      guard call.method == "renderSymbol",
+            let arguments = call.arguments as? [String: Any],
+            let name = arguments["name"] as? String,
+            let sizeValue = arguments["size"] as? NSNumber,
+            let argbValue = arguments["argb"] as? NSNumber
+      else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+
+      let pointSize = CGFloat(sizeValue.doubleValue)
+      let argb = argbValue.uint32Value
+      let tint = UIColor(
+        red: CGFloat((argb >> 16) & 0xFF) / 255,
+        green: CGFloat((argb >> 8) & 0xFF) / 255,
+        blue: CGFloat(argb & 0xFF) / 255,
+        alpha: CGFloat((argb >> 24) & 0xFF) / 255
+      )
+      guard let symbol = UIImage(
+        systemName: name,
+        withConfiguration: UIImage.SymbolConfiguration(
+          pointSize: pointSize,
+          weight: .regular
+        )
+      )?.withTintColor(tint, renderingMode: .alwaysOriginal) else {
+        result(nil)
+        return
+      }
+
+      let renderer = UIGraphicsImageRenderer(
+        size: CGSize(width: pointSize, height: pointSize)
+      )
+      let data = renderer.image { _ in
+        let imageSize = symbol.size
+        let scale = min(pointSize / imageSize.width, pointSize / imageSize.height)
+        let rect = CGRect(
+          x: (pointSize - imageSize.width * scale) / 2,
+          y: (pointSize - imageSize.height * scale) / 2,
+          width: imageSize.width * scale,
+          height: imageSize.height * scale
+        )
+        symbol.draw(in: rect)
+      }.pngData()
+      if let data {
+        result(FlutterStandardTypedData(bytes: data))
+      } else {
+        result(nil)
       }
     }
   }
