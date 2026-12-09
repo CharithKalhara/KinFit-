@@ -108,6 +108,23 @@ const exercises = <Exercise>[
     targetReps: 8,
   ),
   Exercise(
+    id: 'push-up',
+    name: 'Push-up',
+    description:
+        'Build upper-body strength with controlled repetitions at a comfortable level.',
+    focus: 'Arms · Chest · Core',
+    duration: '5 min',
+    icon: Icons.fitness_center,
+    iosSymbol: 'figure.strengthtraining.functional',
+    instructions: [
+      'Start in a stable high-plank position, or use your knees for support.',
+      'Keep your body comfortably aligned and bend your elbows to lower.',
+      'Press through your hands to return to the start; use a range that feels comfortable.',
+    ],
+    modes: [UserMode.general],
+    targetReps: 8,
+  ),
+  Exercise(
     id: 'seated-knee-extension',
     name: 'Seated knee extension',
     description:

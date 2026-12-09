@@ -65,6 +65,14 @@ ExerciseRule ruleFor(Exercise exercise) => switch (exercise.id) {
     bottomAngle: 95,
     label: 'Elbow bend',
   ),
+  'push-up' => const ExerciseRule(
+    a: 11,
+    b: 13,
+    c: 15,
+    readyAngle: 155,
+    bottomAngle: 95,
+    label: 'Elbow bend',
+  ),
   'seated-knee-extension' => const ExerciseRule(
     a: 23,
     b: 25,

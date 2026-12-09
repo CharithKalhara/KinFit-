@@ -96,7 +96,8 @@ class _WorkoutScreenState extends State<WorkoutScreen>
 
   bool get _requiresFullBody =>
       widget.exercise.id != 'bicep-curl' &&
-      widget.exercise.id != 'wall-push-up';
+      widget.exercise.id != 'wall-push-up' &&
+      widget.exercise.id != 'push-up';
 
   Future<void> _openCamera({CameraDescription? preferredCamera}) async {
     if (_loading || !mounted) return;
@@ -323,6 +324,8 @@ class _WorkoutScreenState extends State<WorkoutScreen>
       _say(
         widget.exercise.id == 'chair-stand-test'
             ? 'Rise from the chair when you feel ready.'
+            : widget.exercise.id == 'push-up'
+            ? 'Find a stable push-up position and keep your shoulders, elbows, and wrists in view.'
             : 'Find a comfortable standing position.',
       ),
     );
@@ -365,7 +368,13 @@ class _WorkoutScreenState extends State<WorkoutScreen>
     _spokenPhase = phase;
     switch (phase) {
       case MovementPhase.bottom:
-        unawaited(_say('Now rise slowly and with control.'));
+        unawaited(
+          _say(
+            widget.exercise.id == 'push-up'
+                ? 'Press back up slowly and with control.'
+                : 'Now rise slowly and with control.',
+          ),
+        );
       case MovementPhase.ready:
         unawaited(_say('Good. Move at a comfortable pace.'));
       case MovementPhase.waiting:
@@ -469,9 +478,13 @@ class _WorkoutScreenState extends State<WorkoutScreen>
     if (update == null || update.tracking == TrackingState.unavailable)
       return 'Tracking unavailable. Adjust your position.';
     if (update.repetitions == 0 && update.phase == MovementPhase.waiting)
-      return 'Find a comfortable standing position.';
+      return widget.exercise.id == 'push-up'
+          ? 'Extend your arms to find the starting position.'
+          : 'Find a comfortable standing position.';
     if (update.phase == MovementPhase.bottom)
-      return 'Now rise slowly and with control.';
+      return widget.exercise.id == 'push-up'
+          ? 'Press back up slowly and with control.'
+          : 'Now rise slowly and with control.';
     return 'Move at a steady, comfortable pace.';
   }
 

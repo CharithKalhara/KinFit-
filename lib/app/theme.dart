@@ -7,25 +7,25 @@ import 'app_settings.dart';
 abstract final class KinfitColors {
   static bool get isDark => appSettings.oledDarkMode;
   static Color get ink =>
-      isDark ? const Color(0xFFF5F5F5) : const Color(0xFF191919);
+      isDark ? const Color(0xFFF5F5F5) : const Color(0xFF172623);
   static Color get muted =>
-      isDark ? const Color(0xFFACACAC) : const Color(0xFF6F7378);
+      isDark ? const Color(0xFFACACAC) : const Color(0xFF75827D);
   static Color get canvas =>
-      isDark ? const Color(0xFF000000) : const Color(0xFFF4F5F6);
-  static const green = Color(0xFFF85606);
-  static const lime = Color(0xFFFFD166);
+      isDark ? const Color(0xFF000000) : const Color(0xFFF5F7F4);
+  static const green = Color(0xFF1F745A);
+  static const lime = Color(0xFFD7F36A);
   static Color get line =>
-      isDark ? const Color(0xFF282828) : const Color(0xFFE5E5E5);
+      isDark ? const Color(0xFF282828) : const Color(0xFFE4EAE5);
   static Color get surface => isDark ? const Color(0xFF101010) : Colors.white;
   static Color get raisedSurface =>
       isDark ? const Color(0xFF191919) : Colors.white;
   static Color get softSurface =>
-      isDark ? const Color(0xFF17120F) : const Color(0xFFEAF2ED);
+      isDark ? const Color(0xFF171C1A) : const Color(0xFFEAF2ED);
   static Color get softOrange =>
-      isDark ? const Color(0xFF24150D) : const Color(0xFFFFF1EB);
+      isDark ? const Color(0xFF241A10) : const Color(0xFFFFF1EB);
   static Color get alertSurface =>
-      isDark ? const Color(0xFF2B1712) : const Color(0xFFFFF5E9);
-  static const orange = Color(0xFFF85606);
+      isDark ? const Color(0xFF2B2115) : const Color(0xFFFFF5E9);
+  static const orange = Color(0xFFF4A261);
 }
 
 final _isIOS = defaultTargetPlatform == TargetPlatform.iOS;
