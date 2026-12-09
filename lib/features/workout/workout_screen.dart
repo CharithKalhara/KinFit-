@@ -578,7 +578,7 @@ class _WorkoutScreenState extends State<WorkoutScreen>
           SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Frames are processed on this device. Kinfit does not save or upload camera video.',
+              'Frames are processed on this device. KinFit does not save or upload camera video.',
               style: TextStyle(color: KinfitColors.muted, height: 1.4),
             ),
           ),

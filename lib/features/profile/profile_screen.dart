@@ -115,34 +115,38 @@ class _ProfileScreenState extends State<ProfileScreen> {
               color: Colors.white,
               borderRadius: BorderRadius.circular(17),
             ),
-            child: const Column(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'Camera processing',
-                  style: TextStyle(fontWeight: FontWeight.w700),
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
                 SizedBox(height: 6),
                 Text(
-                  'Camera frames and detected pose landmarks are processed on this device. Kinfit does not upload original video or pose data. MediaPipe may send Google task, app version, and performance usage metrics.',
-                  style: TextStyle(color: KinfitColors.muted, height: 1.4),
+                  'Camera frames and detected pose landmarks are processed on this device. KinFit does not upload original video or pose data. MediaPipe may send Google task, app version, and performance usage metrics.',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(height: 1.4),
                 ),
                 Divider(height: 25),
                 Text(
                   'Movement guidance',
-                  style: TextStyle(fontWeight: FontWeight.w700),
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
                 SizedBox(height: 6),
                 Text(
-                  'Kinfit is not a medical device and does not diagnose or replace advice from a healthcare professional.',
-                  style: TextStyle(color: KinfitColors.muted, height: 1.4),
+                  'KinFit is not a medical device and does not diagnose or replace advice from a healthcare professional.',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(height: 1.4),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 20),
           const Text(
-            'Kinfit  ·  Development build',
+            'KinFit • Development build',
             textAlign: TextAlign.center,
             style: TextStyle(color: KinfitColors.muted, fontSize: 12),
           ),

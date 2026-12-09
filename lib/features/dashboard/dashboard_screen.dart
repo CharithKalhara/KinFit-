@@ -133,9 +133,15 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
       appBar: KinfitAppBar(
         title: Row(
           children: [
-            const KinfitLogoMark(size: 29, cornerRadius: 8),
-            const SizedBox(width: 9),
-            const Text('kinfit'),
+            const KinfitLogoMark(size: 34, cornerRadius: 9),
+            const SizedBox(width: 8),
+            Text(
+              'KinFit',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontSize: 18,
+                letterSpacing: -.35,
+              ),
+            ),
           ],
         ),
         actions: [
@@ -501,7 +507,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
         SizedBox(width: 10),
         Expanded(
           child: Text(
-            'Your camera stays on your device. Kinfit is a movement companion, not a medical service.',
+            'Your camera stays on your device. KinFit is a movement companion, not a medical service.',
             style: TextStyle(
               color: KinfitColors.muted,
               fontSize: 12,
@@ -580,12 +586,15 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
                         size: 30,
                       ),
                       const SizedBox(width: 12),
-                      Text(
-                        '${records.length} completed ${records.length == 1 ? 'session' : 'sessions'}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 17,
+                      Expanded(
+                        child: Text(
+                          '${records.length} completed ${records.length == 1 ? 'session' : 'sessions'}',
+                          softWrap: true,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 17,
+                          ),
                         ),
                       ),
                     ],
@@ -600,44 +609,39 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(16),
                     ),
-                    child: Row(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const KinfitIcon(
-                          Icons.sports_gymnastics_rounded,
-                          color: KinfitColors.green,
-                        ),
-                        const SizedBox(width: 11),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
+                        Row(
+                          children: [
+                            const KinfitIcon(
+                              Icons.sports_gymnastics_rounded,
+                              color: KinfitColors.green,
+                            ),
+                            const SizedBox(width: 11),
+                            Expanded(
+                              child: Text(
                                 record.name,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  color: KinfitColors.ink,
-                                ),
+                                softWrap: true,
+                                style: Theme.of(context).textTheme.titleMedium,
                               ),
-                              Text(
-                                DateTime.tryParse(
-                                      record.date,
-                                    )?.toLocal().toString().substring(0, 16) ??
-                                    record.date,
-                                style: const TextStyle(
-                                  color: KinfitColors.muted,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            _recordMetric('${record.repetitions} reps'),
+                            _recordMetric('${record.seconds}s'),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
                         Text(
-                          '${record.repetitions} reps\n${record.seconds}s',
-                          textAlign: TextAlign.right,
-                          style: const TextStyle(
-                            color: KinfitColors.green,
-                            fontWeight: FontWeight.w700,
-                          ),
+                          _formatRecordDate(record.date),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: KinfitColors.muted),
                         ),
                       ],
                     ),
@@ -685,4 +689,43 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
               ),
     ],
   );
+
+  Widget _recordMetric(String label) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+    decoration: BoxDecoration(
+      color: const Color(0xFFEAF2ED),
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: Text(
+      label,
+      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+        color: KinfitColors.green,
+        fontWeight: FontWeight.w700,
+      ),
+    ),
+  );
+
+  String _formatRecordDate(String value) {
+    final date = DateTime.tryParse(value)?.toLocal();
+    if (date == null) return value;
+
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    final hour = date.hour % 12 == 0 ? 12 : date.hour % 12;
+    final minute = date.minute.toString().padLeft(2, '0');
+    final period = date.hour < 12 ? 'AM' : 'PM';
+    return '${months[date.month - 1]} ${date.day}, ${date.year} · $hour:$minute $period';
+  }
 }

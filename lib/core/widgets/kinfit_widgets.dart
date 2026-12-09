@@ -21,7 +21,13 @@ class KinfitLogoMark extends StatelessWidget {
       borderRadius: BorderRadius.circular(cornerRadius),
     ),
     clipBehavior: Clip.antiAlias,
-    child: Image.asset('assets/brand/kinfit-site-icon.png', fit: BoxFit.cover),
+    child: Transform.scale(
+      scale: 1.25,
+      child: Image.asset(
+        'assets/brand/kinfit-site-icon.png',
+        fit: BoxFit.cover,
+      ),
+    ),
   );
 }
 
@@ -229,7 +235,10 @@ class KinfitScaffold extends StatelessWidget {
       // that bar is visible, so scroll content must honor the bottom inset.
       // SafeArea removes already-consumed insets, keeping nested safe areas
       // (such as the workout screen) from stacking extra space.
-      child: SafeArea(bottom: true, child: body),
+      child: DefaultTextStyle(
+        style: Theme.of(context).textTheme.bodyMedium!,
+        child: SafeArea(bottom: true, child: body),
+      ),
     );
   }
 }

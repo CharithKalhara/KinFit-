@@ -77,7 +77,7 @@ class KinfitApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp.router(
-    title: 'Kinfit',
+    title: 'KinFit',
     debugShowCheckedModeBanner: false,
     theme: kinfitTheme,
     routerConfig: _router,
@@ -87,7 +87,9 @@ class KinfitApp extends StatelessWidget {
         final media = MediaQuery.of(context);
         return MediaQuery(
           data: media.copyWith(
-            textScaler: TextScaler.linear(appSettings.largeText ? 1.18 : 1),
+            textScaler: appSettings.largeText
+                ? _PreferenceTextScaler(media.textScaler, 1.12)
+                : media.textScaler,
           ),
           child: DefaultTextStyle.merge(
             // Keep platform text-decoration defaults from adding visible
@@ -99,4 +101,26 @@ class KinfitApp extends StatelessWidget {
       },
     ),
   );
+}
+
+class _PreferenceTextScaler extends TextScaler {
+  const _PreferenceTextScaler(this.base, this.multiplier);
+
+  final TextScaler base;
+  final double multiplier;
+
+  @override
+  double scale(double fontSize) => base.scale(fontSize) * multiplier;
+
+  @override
+  double get textScaleFactor => scale(14) / 14;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _PreferenceTextScaler &&
+      other.base == base &&
+      other.multiplier == multiplier;
+
+  @override
+  int get hashCode => Object.hash(base, multiplier);
 }

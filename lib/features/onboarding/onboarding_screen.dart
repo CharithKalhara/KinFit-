@@ -42,7 +42,7 @@ class _StartGateState extends State<StartGate> {
           const KinfitLogoMark(size: 58, cornerRadius: 14),
           const SizedBox(height: 12),
           const Text(
-            'kinfit',
+            'KinFit',
             style: TextStyle(
               color: Colors.white,
               fontSize: 35,
@@ -80,7 +80,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     (
       Icons.accessibility_new_rounded,
       'Move with a little more confidence.',
-      'Kinfit helps you follow movement, count repetitions, and build a steady routine.',
+      'KinFit helps you follow movement, count repetitions, and build a steady routine.',
     ),
     (
       Icons.center_focus_strong_rounded,
@@ -90,7 +90,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     (
       Icons.shield_outlined,
       'Your privacy comes first.',
-      'Camera frames and pose landmarks stay on your device. MediaPipe sends Google task, app/device version, and performance metrics; no frames or pose data are sent. Kinfit is not medical advice.',
+      'Camera frames and pose landmarks stay on your device. MediaPipe sends Google task, app/device version, and performance metrics; no frames or pose data are sent. KinFit is not medical advice.',
     ),
   ];
   @override
@@ -148,7 +148,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 const KinfitLogoMark(size: 26, cornerRadius: 7),
                 const SizedBox(width: 7),
                 const Text(
-                  'kinfit',
+                  'KinFit',
                   style: TextStyle(
                     color: KinfitColors.green,
                     fontWeight: FontWeight.w800,
