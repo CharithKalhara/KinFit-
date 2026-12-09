@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -48,11 +49,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
           onPressed: () => context.push('/profile'), icon: const CircleAvatar(radius: 17, backgroundColor: Color(0xFFE2EAE4),
             child: Icon(Icons.person_outline, color: KinfitColors.green, size: 20)))]),
       body: _tab == 0 ? _home(context) : _secondary(context, titles[_tab]),
-      bottomNavigationBar: NavigationBar(height: 72, selectedIndex: _tab, onDestinationSelected: (v) => setState(() => _tab = v),
-        destinations: const [NavigationDestination(icon: Icon(Icons.grid_view_rounded), label: 'Today'),
-          NavigationDestination(icon: Icon(Icons.sports_gymnastics_rounded), label: 'Exercises'),
-          NavigationDestination(icon: Icon(Icons.insights_rounded), label: 'Progress'),
-          NavigationDestination(icon: Icon(Icons.person_outline_rounded), label: 'Profile')]),
+      bottomNavigationBar: Theme.of(context).platform == TargetPlatform.iOS
+          ? CupertinoTabBar(
+              currentIndex: _tab,
+              onTap: (value) => setState(() => _tab = value),
+              activeColor: KinfitColors.green,
+              inactiveColor: KinfitColors.muted,
+              backgroundColor: Colors.white,
+              iconSize: 21,
+              items: const [
+                BottomNavigationBarItem(icon: Icon(CupertinoIcons.house), label: 'Today'),
+                BottomNavigationBarItem(icon: Icon(CupertinoIcons.list_bullet), label: 'Exercises'),
+                BottomNavigationBarItem(icon: Icon(CupertinoIcons.chart_bar), label: 'Progress'),
+                BottomNavigationBarItem(icon: Icon(CupertinoIcons.person), label: 'Profile'),
+              ],
+            )
+          : NavigationBar(height: 68, selectedIndex: _tab, onDestinationSelected: (v) => setState(() => _tab = v),
+              destinations: const [NavigationDestination(icon: Icon(Icons.grid_view_rounded), label: 'Today'),
+                NavigationDestination(icon: Icon(Icons.sports_gymnastics_rounded), label: 'Exercises'),
+                NavigationDestination(icon: Icon(Icons.insights_rounded), label: 'Progress'),
+                NavigationDestination(icon: Icon(Icons.person_outline_rounded), label: 'Profile')]),
     );
   }
 

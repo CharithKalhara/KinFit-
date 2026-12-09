@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 abstract final class KinfitColors {
@@ -12,6 +13,9 @@ abstract final class KinfitColors {
 
 final kinfitTheme = ThemeData(
   useMaterial3: true,
+  // Keep Flutter's platform-aware defaults (including iOS route transitions,
+  // text selection handles, switches, and scroll physics) enabled.
+  platform: defaultTargetPlatform,
   scaffoldBackgroundColor: KinfitColors.canvas,
   colorScheme: ColorScheme.fromSeed(seedColor: KinfitColors.green, primary: KinfitColors.green,
     surface: Colors.white, error: const Color(0xFFB84237)),
@@ -23,12 +27,35 @@ final kinfitTheme = ThemeData(
     bodyLarge: TextStyle(fontSize: 16, height: 1.5, color: KinfitColors.ink),
     bodyMedium: TextStyle(fontSize: 14, height: 1.45, color: KinfitColors.muted),
   ),
-  appBarTheme: const AppBarTheme(backgroundColor: KinfitColors.canvas, foregroundColor: KinfitColors.ink,
-    elevation: 0, centerTitle: false, titleTextStyle: TextStyle(color: KinfitColors.ink, fontSize: 19, fontWeight: FontWeight.w700)),
+  appBarTheme: AppBarTheme(backgroundColor: KinfitColors.canvas, foregroundColor: KinfitColors.ink,
+    elevation: 0, scrolledUnderElevation: 0,
+    centerTitle: defaultTargetPlatform == TargetPlatform.iOS,
+    titleTextStyle: const TextStyle(color: KinfitColors.ink, fontSize: 19, fontWeight: FontWeight.w700)),
+  navigationBarTheme: NavigationBarThemeData(
+    height: 68,
+    backgroundColor: Colors.white,
+    indicatorColor: KinfitColors.green.withValues(alpha: .1),
+    labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+    elevation: 0,
+    labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
+      fontSize: 11,
+      fontWeight: states.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
+      color: states.contains(WidgetState.selected) ? KinfitColors.green : KinfitColors.muted,
+    )),
+  ),
+  filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(
+    minimumSize: const Size(44, 50),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+    tapTargetSize: MaterialTapTargetSize.padded,
+  )),
+  switchTheme: SwitchThemeData(
+    thumbColor: WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.selected) ? Colors.white : null),
+    trackColor: WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.selected) ? KinfitColors.green : null),
+  ),
   inputDecorationTheme: InputDecorationTheme(
-    filled: true, fillColor: Colors.white, contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-    border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: KinfitColors.line)),
-    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: KinfitColors.line)),
-    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: KinfitColors.green, width: 1.5)),
+    filled: true, fillColor: Colors.white, contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: KinfitColors.line)),
+    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: KinfitColors.line)),
+    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: KinfitColors.green, width: 1.5)),
   ),
 );

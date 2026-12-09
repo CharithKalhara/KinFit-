@@ -8,11 +8,12 @@ class PrimaryButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final IconData? icon;
   @override
-  Widget build(BuildContext context) => SizedBox(height: 56, width: double.infinity,
+  Widget build(BuildContext context) => SizedBox(height: 54, width: double.infinity,
     child: FilledButton.icon(onPressed: onPressed, icon: Icon(icon ?? Icons.arrow_forward_rounded),
       label: Text(label), style: FilledButton.styleFrom(backgroundColor: KinfitColors.green,
         foregroundColor: Colors.white, textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17)))));
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(
+          Theme.of(context).platform == TargetPlatform.iOS ? 15 : 17)))));
 }
 
 class SectionTitle extends StatelessWidget {
