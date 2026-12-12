@@ -4,8 +4,9 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../../app/native_tab_navigation.dart';
+import 'kinfit_icon_pack.dart';
 
-/// Renders system SF Symbols through UIKit on iOS and Material Icons on Android.
+/// Renders KinFit glyphs and falls back to the platform icon set.
 class KinfitIcon extends StatelessWidget {
   const KinfitIcon(
     this.icon, {
@@ -76,14 +77,44 @@ class KinfitIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (Theme.of(context).platform == TargetPlatform.iOS) {
+    final iconTheme = IconTheme.of(context);
+    final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
+    final glyph = isIOS && iosSymbol != null ? null : KinfitGlyph.forIcon(icon);
+    if (glyph != null) {
+      final nominalSize = size ?? iconTheme.size ?? 24;
+      final glyphSize = iconTheme.applyTextScaling == true
+          ? MediaQuery.textScalerOf(context).scale(nominalSize)
+          : nominalSize;
+      final resolvedColor =
+          color ??
+          iconTheme.color ??
+          (isIOS ? CupertinoTheme.of(context).primaryColor : Colors.black);
+      return Semantics(
+        label: semanticLabel,
+        child: SizedBox.square(
+          dimension: glyphSize,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: CustomPaint(
+              size: Size.square(glyphSize),
+              painter: KinfitGlyphPainter(
+                glyph,
+                resolvedColor.withValues(
+                  alpha: resolvedColor.a * (iconTheme.opacity ?? 1),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (isIOS) {
       final symbol = iosSymbol ?? _iosSymbols[icon.codePoint];
       if (symbol != null) {
         final resolvedColor =
-            color ??
-            IconTheme.of(context).color ??
-            CupertinoTheme.of(context).primaryColor;
-        final symbolSize = size ?? IconTheme.of(context).size ?? 24;
+            color ?? iconTheme.color ?? CupertinoTheme.of(context).primaryColor;
+        final symbolSize = size ?? iconTheme.size ?? 24;
         return _UIKitSymbol(
           name: symbol,
           size: symbolSize,
