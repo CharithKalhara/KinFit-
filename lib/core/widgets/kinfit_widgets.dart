@@ -220,16 +220,10 @@ class KinfitScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pageBar = appBar;
-    final pageBody = Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 680),
-        child: body,
-      ),
-    );
     if (Theme.of(context).platform != TargetPlatform.iOS) {
       return Scaffold(
         appBar: pageBar,
-        body: pageBody,
+        body: body,
         bottomNavigationBar: bottomNavigationBar,
         backgroundColor: backgroundColor,
       );
@@ -248,7 +242,7 @@ class KinfitScaffold extends StatelessWidget {
       // (such as the workout screen) from stacking extra space.
       child: DefaultTextStyle(
         style: Theme.of(context).textTheme.bodyMedium!,
-        child: SafeArea(bottom: true, child: pageBody),
+        child: SafeArea(bottom: true, child: body),
       ),
     );
   }

@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 
@@ -33,25 +32,13 @@ class AuthRepository {
     required String name,
     required String email,
     required String password,
-    required bool ncdTrack,
   }) async {
     try {
       final credential = await _auth.createUserWithEmailAndPassword(
         email: email.trim(),
         password: password,
       );
-      final user = credential.user;
-      await user?.updateDisplayName(name.trim());
-      if (user != null) {
-        await FirebaseFirestore.instance
-            .collection('kinfitAccounts')
-            .doc(user.uid)
-            .set({
-              'track': ncdTrack ? 'ncd' : 'general',
-              'status': ncdTrack ? 'draft' : 'active',
-              'createdAt': FieldValue.serverTimestamp(),
-            });
-      }
+      await credential.user?.updateDisplayName(name.trim());
     } on FirebaseAuthException catch (error) {
       throw _message(error);
     }

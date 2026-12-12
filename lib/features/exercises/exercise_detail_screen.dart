@@ -41,11 +41,10 @@ class ExerciseDetailScreen extends StatelessWidget {
             style: Theme.of(context).textTheme.bodyLarge,
           ),
           const SizedBox(height: 15),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
+          Row(
             children: [
               InfoPill(icon: Icons.accessibility_new, label: exercise.focus),
+              const SizedBox(width: 8),
               InfoPill(
                 icon: Icons.schedule,
                 label: exercise.duration,

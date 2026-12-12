@@ -35,8 +35,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
               color: KinfitColors.surface,
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: KinfitColors.line),
+              borderRadius: BorderRadius.circular(20),
             ),
             child: Row(
               children: [
@@ -56,15 +55,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     children: [
                       Text(
                         user?.displayName ?? 'Your Kinfit profile',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       const SizedBox(height: 4),
                       Text(
                         user?.email ?? 'Local device profile',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
                     ],
@@ -106,15 +101,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ],
               );
-              return Container(
-                decoration: BoxDecoration(
-                  color: KinfitColors.surface,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: KinfitColors.line),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: preferences,
-              );
+              if (Theme.of(context).platform == TargetPlatform.iOS) {
+                return Container(
+                  decoration: BoxDecoration(
+                    color: KinfitColors.surface,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: preferences,
+                );
+              }
+              return preferences;
             },
           ),
           const SizedBox(height: 16),
@@ -124,8 +121,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: KinfitColors.surface,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: KinfitColors.line),
+              borderRadius: BorderRadius.circular(17),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

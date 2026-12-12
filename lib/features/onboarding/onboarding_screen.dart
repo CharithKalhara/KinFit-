@@ -6,145 +6,41 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../app/app_settings.dart';
 import '../../app/theme.dart';
 import '../../core/widgets/kinfit_widgets.dart';
-import '../authentication/account_access.dart';
 import '../exercises/exercise.dart';
 
 class StartGate extends StatelessWidget {
   const StartGate({super.key});
 
-  Widget _choice(
-    BuildContext context, {
-    required IconData icon,
-    required String title,
-    required String description,
-    required String track,
-  }) => KinfitTap(
-    onTap: () => context.go('/auth/register?track=$track'),
-    borderRadius: BorderRadius.circular(20),
-    child: Container(
-      padding: const EdgeInsets.all(17),
-      decoration: BoxDecoration(
-        color: KinfitColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: KinfitColors.line),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              color: KinfitColors.softSurface,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: KinfitIcon(icon, color: KinfitColors.green, size: 27),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 5),
-                Text(
-                  description,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: KinfitColors.muted,
-                    height: 1.35,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          KinfitIcon(Icons.chevron_right_rounded, color: KinfitColors.green),
-        ],
-      ),
-    ),
-  );
-
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: accountAccess,
-    builder: (context, _) => KinfitScaffold(
-      body: SafeArea(
-        child: accountAccess.authReady
-            ? ListView(
-                padding: const EdgeInsets.fromLTRB(24, 28, 24, 30),
-                children: [
-                  const Center(
-                    child: KinfitLogoMark(size: 58, cornerRadius: 16),
+  Widget build(BuildContext context) => KinfitScaffold(
+    backgroundColor: KinfitColors.green,
+    body: Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const KinfitLogoMark(size: 58, cornerRadius: 14),
+          const SizedBox(height: 12),
+          const Text(
+            'KinFit',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 35,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -1,
+            ),
+          ),
+          const SizedBox(height: 20),
+          SizedBox(
+            width: 18,
+            height: 18,
+            child: Theme.of(context).platform == TargetPlatform.iOS
+                ? CupertinoActivityIndicator(color: KinfitColors.lime)
+                : const CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: KinfitColors.lime,
                   ),
-                  const SizedBox(height: 14),
-                  Text(
-                    'KinFit',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 9),
-                  Text(
-                    'Your In-Room Movement Coach When Your Trainer Isn’t There.',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: KinfitColors.muted,
-                      height: 1.4,
-                    ),
-                  ),
-                  const SizedBox(height: 30),
-                  Text(
-                    'Choose your experience',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Select a path to create your account.',
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyMedium?.copyWith(color: KinfitColors.muted),
-                  ),
-                  const SizedBox(height: 16),
-                  _choice(
-                    context,
-                    icon: Icons.fitness_center_rounded,
-                    title: 'General fitness',
-                    description: 'Everyday workouts and movement tracking.',
-                    track: 'general',
-                  ),
-                  const SizedBox(height: 12),
-                  _choice(
-                    context,
-                    icon: Icons.accessibility_new_rounded,
-                    title: 'NCD / arthritis support',
-                    description:
-                        'Apply for gentle exercises. Access opens after an administrator reviews your documents.',
-                    track: 'ncd',
-                  ),
-                  const SizedBox(height: 20),
-                  Center(
-                    child: KinfitTextButton(
-                      onPressed: () => context.go('/auth/login'),
-                      label: 'Already have an account? Sign in',
-                    ),
-                  ),
-                ],
-              )
-            : Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const KinfitLogoMark(size: 58, cornerRadius: 14),
-                    const SizedBox(height: 20),
-                    Theme.of(context).platform == TargetPlatform.iOS
-                        ? CupertinoActivityIndicator(color: KinfitColors.green)
-                        : const CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: KinfitColors.green,
-                          ),
-                  ],
-                ),
-              ),
+          ),
+        ],
       ),
     ),
   );

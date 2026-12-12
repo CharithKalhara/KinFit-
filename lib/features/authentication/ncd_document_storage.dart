@@ -7,13 +7,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 class NcdDocumentStorage {
   NcdDocumentStorage._();
 
-  static const _url = String.fromEnvironment(
-    'SUPABASE_URL',
-    defaultValue: 'https://nxuxilxgzixwcchennhr.supabase.co',
-  );
+  static const _url = String.fromEnvironment('SUPABASE_URL');
   static const _publishableKey = String.fromEnvironment(
     'SUPABASE_PUBLISHABLE_KEY',
-    defaultValue: 'sb_publishable_M4xZG0XRKddrsW9dYH_QPw_NY6Ox4ks',
   );
 
   static bool get isConfigured => _url.isNotEmpty && _publishableKey.isNotEmpty;
@@ -58,8 +54,6 @@ class NcdDocumentStorage {
             upsert: false,
           ),
         );
-    // Firestore stores the bucket name with the object path so its security
-    // rules can validate which private bucket contains each submitted file.
-    return 'kinfit-ncd/$path';
+    return path;
   }
 }

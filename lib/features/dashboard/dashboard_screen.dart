@@ -68,11 +68,8 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
   }
 
   void _refreshWorkoutHistory() {
-    if (mounted) {
-      setState(() {
-        _workoutHistory = WorkoutHistory.read(widget.accountUid);
-      });
-    }
+    if (mounted)
+      setState(() => _workoutHistory = WorkoutHistory.read(widget.accountUid));
   }
 
   void _setNativeTabBarVisible(bool visible) {
@@ -231,15 +228,8 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
       ),
       const SizedBox(height: 8),
       Text(
-        'A little movement\na long way.',
+        'Your In-Room Movement Coach When Your Trainer Isn’t There.',
         style: Theme.of(context).textTheme.headlineMedium,
-      ),
-      const SizedBox(height: 8),
-      Text(
-        widget.ncd
-            ? 'Gentle movement, guided at your pace.'
-            : 'Your in-room movement coach, ready when you are.',
-        style: Theme.of(context).textTheme.bodyMedium,
       ),
       const SizedBox(height: 20),
       _modeCard(),
@@ -381,38 +371,26 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
   );
 
   Widget _statCard(String label, String value, IconData icon) => Container(
-    constraints: const BoxConstraints(minHeight: 116),
-    padding: const EdgeInsets.all(14),
+    padding: const EdgeInsets.all(13),
     decoration: BoxDecoration(
       color: KinfitColors.surface,
-      borderRadius: BorderRadius.circular(19),
+      borderRadius: BorderRadius.circular(17),
       border: Border.all(color: KinfitColors.line),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: 34,
-          height: 34,
-          decoration: BoxDecoration(
-            color: KinfitColors.softSurface,
-            borderRadius: BorderRadius.circular(11),
-          ),
-          alignment: Alignment.center,
-          child: KinfitIcon(icon, color: KinfitColors.green, size: 18),
-        ),
-        const SizedBox(height: 10),
+        KinfitIcon(icon, color: KinfitColors.green, size: 20),
+        const SizedBox(height: 9),
         Text(
           value,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            fontSize: 21,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -.45,
-          ),
+          style: Theme.of(
+            context,
+          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
         ),
-        const SizedBox(height: 3),
+        const SizedBox(height: 2),
         Text(
           label,
           maxLines: 1,
@@ -728,7 +706,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
             ),
       if (_tab == 2)
         FutureBuilder<List<WorkoutRecord>>(
-          future: _workoutHistory,
+          future: WorkoutHistory.read(widget.accountUid),
           builder: (context, snapshot) {
             final records = snapshot.data ?? [];
             if (snapshot.connectionState == ConnectionState.waiting)

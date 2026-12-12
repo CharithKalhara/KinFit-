@@ -43,75 +43,36 @@ class _HealthCheckScreenState extends State<HealthCheckScreen> {
             style: Theme.of(context).textTheme.bodyLarge,
           ),
           const SizedBox(height: 27),
-          Container(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-            decoration: BoxDecoration(
-              color: KinfitColors.surface,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: KinfitColors.line),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Any discomfort right now?',
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 11,
-                        vertical: 7,
-                      ),
-                      decoration: BoxDecoration(
-                        color: KinfitColors.softSurface,
-                        borderRadius: BorderRadius.circular(13),
-                      ),
-                      child: Text(
-                        '${_pain.round()} / 10',
-                        style: const TextStyle(
-                          color: KinfitColors.green,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                  ],
+          const SectionTitle('Any discomfort right now?'),
+          const SizedBox(height: 6),
+          Theme.of(context).platform == TargetPlatform.iOS
+              ? CupertinoSlider(
+                  value: _pain,
+                  min: 0,
+                  max: 10,
+                  divisions: 10,
+                  onChanged: (v) => setState(() {
+                    _pain = v;
+                    _saved = false;
+                  }),
+                )
+              : Slider(
+                  value: _pain,
+                  min: 0,
+                  max: 10,
+                  divisions: 10,
+                  label: _pain.round().toString(),
+                  onChanged: (v) => setState(() {
+                    _pain = v;
+                    _saved = false;
+                  }),
                 ),
-                const SizedBox(height: 9),
-                Theme.of(context).platform == TargetPlatform.iOS
-                    ? CupertinoSlider(
-                        value: _pain,
-                        min: 0,
-                        max: 10,
-                        divisions: 10,
-                        onChanged: (v) => setState(() {
-                          _pain = v;
-                          _saved = false;
-                        }),
-                      )
-                    : Slider(
-                        value: _pain,
-                        min: 0,
-                        max: 10,
-                        divisions: 10,
-                        label: _pain.round().toString(),
-                        onChanged: (v) => setState(() {
-                          _pain = v;
-                          _saved = false;
-                        }),
-                      ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text('None', style: TextStyle(color: KinfitColors.muted)),
-                    Text('A lot', style: TextStyle(color: KinfitColors.muted)),
-                  ],
-                ),
-              ],
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('None', style: TextStyle(color: KinfitColors.muted)),
+              Text('A lot', style: TextStyle(color: KinfitColors.muted)),
+            ],
           ),
           const SizedBox(height: 25),
           const SectionTitle('How are you feeling overall?'),

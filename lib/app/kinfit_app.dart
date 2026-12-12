@@ -33,9 +33,7 @@ String? _redirect(BuildContext context, GoRouterState route) {
   if (accountAccess.failed) {
     return path == '/access' ? null : '/access';
   }
-  if (accountAccess.user == null) {
-    return path == '/' || authPage ? null : '/';
-  }
+  if (accountAccess.user == null) return authPage ? null : '/auth/login';
   if (!accountAccess.canUseWorkouts) {
     return path == '/access' ? null : '/access';
   }
@@ -117,10 +115,7 @@ final _router = GoRouter(
     ),
     GoRoute(
       path: '/auth/register',
-      builder: (context, state) => AuthScreen(
-        page: AuthPage.register,
-        ncdTrack: state.uri.queryParameters['track'] == 'ncd',
-      ),
+      builder: (context, state) => const AuthScreen(page: AuthPage.register),
     ),
     GoRoute(
       path: '/auth/reset',
