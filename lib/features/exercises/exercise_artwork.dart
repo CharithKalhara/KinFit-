@@ -33,14 +33,40 @@ class ExerciseArtwork extends StatelessWidget {
       64,
       576,
     );
-    return Image.asset(
-      'assets/pose_icons/$exerciseId.png',
-      width: size,
-      height: size,
-      fit: BoxFit.contain,
-      filterQuality: FilterQuality.high,
-      cacheWidth: pixels,
-      excludeFromSemantics: true,
+    // Map the existing icon's shading to burnt orange and peach, keeping
+    // its transparent edges and preserving the contrast within the pose.
+    return ColorFiltered(
+      colorFilter: const ColorFilter.matrix(<double>[
+        .14,
+        .46,
+        .05,
+        0,
+        112,
+        .24,
+        .82,
+        .08,
+        0,
+        -33,
+        .28,
+        .95,
+        .10,
+        0,
+        -93,
+        0,
+        0,
+        0,
+        1,
+        0,
+      ]),
+      child: Image.asset(
+        'assets/pose_icons/$exerciseId.png',
+        width: size,
+        height: size,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.high,
+        cacheWidth: pixels,
+        excludeFromSemantics: true,
+      ),
     );
   }
 }

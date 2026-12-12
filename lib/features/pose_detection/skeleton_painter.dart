@@ -14,7 +14,7 @@ class SkeletonPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final bone = Paint()..color = KinfitColors.lime..strokeWidth = 4..strokeCap = StrokeCap.round;
+    final bone = Paint()..color = KinfitColors.trackingLine..strokeWidth = 4..strokeCap = StrokeCap.round;
     final joint = Paint()..color = Colors.white..style = PaintingStyle.fill;
     Offset point(int i) => Offset((mirrored ? 1 - points[i].x : points[i].x) * size.width, points[i].y * size.height);
     for (final (a, b) in _bones) {

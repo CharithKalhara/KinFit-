@@ -58,7 +58,7 @@ class StartGate extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          KinfitIcon(Icons.chevron_right_rounded, color: KinfitColors.green),
+          KinfitIcon(Icons.chevron_right_rounded, color: KinfitColors.primary),
         ],
       ),
     ),
@@ -139,10 +139,10 @@ class StartGate extends StatelessWidget {
                     const KinfitLogoMark(size: 58, cornerRadius: 14),
                     const SizedBox(height: 20),
                     Theme.of(context).platform == TargetPlatform.iOS
-                        ? CupertinoActivityIndicator(color: KinfitColors.green)
+                        ? CupertinoActivityIndicator(color: KinfitColors.primary)
                         : const CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: KinfitColors.green,
+                            color: KinfitColors.primary,
                           ),
                   ],
                 ),
@@ -242,7 +242,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 const Text(
                   'KinFit',
                   style: TextStyle(
-                    color: KinfitColors.green,
+                    color: KinfitColors.primary,
                     fontWeight: FontWeight.w800,
                     fontSize: 21,
                   ),
@@ -287,7 +287,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           border: Border.all(color: KinfitColors.line),
                           boxShadow: [
                             BoxShadow(
-                              color: KinfitColors.green.withValues(alpha: .08),
+                              color: KinfitColors.primary.withValues(alpha: .08),
                               blurRadius: 28,
                               offset: const Offset(0, 12),
                             ),
@@ -305,7 +305,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       Text(
                         'A BETTER WAY TO MOVE',
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: KinfitColors.green,
+                          color: KinfitColors.primary,
                           letterSpacing: 1.5,
                           fontWeight: FontWeight.w800,
                         ),
@@ -345,7 +345,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   height: 7,
                   decoration: BoxDecoration(
                     color: index == _page
-                        ? KinfitColors.green
+                        ? KinfitColors.primary
                         : KinfitColors.line,
                     borderRadius: BorderRadius.circular(8),
                   ),
@@ -444,13 +444,13 @@ class _ModePickerState extends State<_ModePicker> {
         color: KinfitColors.surface,
         borderRadius: BorderRadius.circular(17),
         border: Border.all(
-          color: _mode == mode ? KinfitColors.green : KinfitColors.line,
+          color: _mode == mode ? KinfitColors.primary : KinfitColors.line,
           width: _mode == mode ? 2 : 1,
         ),
       ),
       child: Row(
         children: [
-          KinfitIcon(icon, color: KinfitColors.green, size: 25),
+          KinfitIcon(icon, color: KinfitColors.primary, size: 25),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -479,7 +479,7 @@ class _ModePickerState extends State<_ModePicker> {
             _mode == mode
                 ? Icons.radio_button_checked
                 : Icons.radio_button_unchecked,
-            color: KinfitColors.green,
+            color: KinfitColors.primary,
           ),
         ],
       ),

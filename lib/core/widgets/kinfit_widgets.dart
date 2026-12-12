@@ -17,6 +17,7 @@ class KinfitLogoMark extends StatelessWidget {
     width: size,
     height: size,
     decoration: BoxDecoration(
+      color: Colors.white,
       borderRadius: BorderRadius.circular(cornerRadius),
     ),
     clipBehavior: Clip.antiAlias,
@@ -78,6 +79,7 @@ class KinfitTextButton extends StatelessWidget {
         onPressed: onPressed,
         minimumSize: Size.zero,
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+        foregroundColor: KinfitColors.accent,
         child: Text(label),
       );
     }
@@ -110,18 +112,19 @@ class PrimaryButton extends StatelessWidget {
     if (Theme.of(context).platform == TargetPlatform.iOS) {
       return SizedBox(
         width: double.infinity,
-        child: CupertinoButton.filled(
+        child: CupertinoButton(
           onPressed: onPressed,
+          color: KinfitColors.brandOrange,
+          foregroundColor: onPressed == null
+              ? KinfitColors.muted
+              : KinfitColors.onBrandOrange,
           minimumSize: const Size(44, 54),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           borderRadius: BorderRadius.circular(15),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              KinfitIcon(
-                icon ?? Icons.arrow_forward_rounded,
-                color: Colors.white,
-              ),
+              KinfitIcon(icon ?? Icons.arrow_forward_rounded),
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
@@ -147,8 +150,6 @@ class PrimaryButton extends StatelessWidget {
         style: FilledButton.styleFrom(
           minimumSize: const Size(44, 54),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          backgroundColor: KinfitColors.green,
-          foregroundColor: Colors.white,
           textStyle: TextStyle(
             fontWeight: FontWeight.w700,
             fontSize: 15,
@@ -264,12 +265,14 @@ class KinfitAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.actions = const [],
     this.useCupertino = false,
     this.leadingTitle = false,
+    this.backgroundColor,
   });
 
   final Widget title;
   final List<Widget> actions;
   final bool useCupertino;
   final bool leadingTitle;
+  final Color? backgroundColor;
 
   @override
   Size get preferredSize => Size.fromHeight(useCupertino ? 44 : kToolbarHeight);
@@ -281,7 +284,7 @@ class KinfitAppBar extends StatelessWidget implements PreferredSizeWidget {
         trailing: actions.isEmpty
             ? null
             : Row(mainAxisSize: MainAxisSize.min, children: actions),
-        backgroundColor: KinfitColors.surface,
+        backgroundColor: backgroundColor ?? KinfitColors.surface,
         enableBackgroundFilterBlur: false,
         border: Border(
           bottom: BorderSide(color: KinfitColors.line, width: .35),
@@ -293,7 +296,11 @@ class KinfitAppBar extends StatelessWidget implements PreferredSizeWidget {
     if (useCupertino) {
       return cupertinoNavigationBar;
     }
-    return AppBar(title: title, actions: actions);
+    return AppBar(
+      title: title,
+      actions: actions,
+      backgroundColor: backgroundColor,
+    );
   }
 }
 
@@ -302,7 +309,7 @@ class InfoPill extends StatelessWidget {
     super.key,
     required this.icon,
     required this.label,
-    this.color = KinfitColors.green,
+    this.color = KinfitColors.primary,
   });
   final IconData icon;
   final String label;

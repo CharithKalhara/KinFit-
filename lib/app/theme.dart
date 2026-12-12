@@ -7,20 +7,26 @@ import 'app_settings.dart';
 abstract final class KinfitColors {
   static bool get isDark => appSettings.oledDarkMode;
   static Color get ink =>
-      isDark ? const Color(0xFFF5F5F5) : const Color(0xFF172623);
+      isDark ? const Color(0xFFF5F5F5) : const Color(0xFF191919);
   static Color get muted =>
-      isDark ? const Color(0xFFACACAC) : const Color(0xFF596B63);
+      isDark ? const Color(0xFFACACAC) : const Color(0xFF605953);
   static Color get canvas =>
-      isDark ? const Color(0xFF000000) : const Color(0xFFF5F7F4);
-  static const green = Color(0xFF1F745A);
-  static const lime = Color(0xFFD7F36A);
+      isDark ? const Color(0xFF000000) : const Color(0xFFFFF7F1);
+  static const primary = Color(0xFFBA3800);
+  static const brandOrange = Color(0xFFF85606);
+  static const onBrandOrange = Color(0xFF191919);
+  static const header = Color(0xFFA63100);
+  static const trackingLine = Color(0xFFFFB37B);
+  static const trackingReady = brandOrange;
+  static Color get accent => isDark ? const Color(0xFFFF985E) : primary;
+  static const headerHighlight = Color(0xFFFFD4B8);
   static Color get line =>
-      isDark ? const Color(0xFF282828) : const Color(0xFFE4EAE5);
+      isDark ? const Color(0xFF282828) : const Color(0xFFF0E1D7);
   static Color get surface => isDark ? const Color(0xFF101010) : Colors.white;
   static Color get raisedSurface =>
       isDark ? const Color(0xFF191919) : Colors.white;
   static Color get softSurface =>
-      isDark ? const Color(0xFF171C1A) : const Color(0xFFEAF2ED);
+      isDark ? const Color(0xFF261B16) : const Color(0xFFFFEBDD);
   static Color get softOrange =>
       isDark ? const Color(0xFF241A10) : const Color(0xFFFFF1EB);
   static Color get alertSurface =>
@@ -39,10 +45,10 @@ ThemeData get kinfitTheme => ThemeData(
   platform: defaultTargetPlatform,
   cupertinoOverrideTheme: CupertinoThemeData(
     brightness: KinfitColors.isDark ? Brightness.dark : Brightness.light,
-    primaryColor: KinfitColors.green,
+    primaryColor: KinfitColors.primary,
     scaffoldBackgroundColor: KinfitColors.canvas,
     textTheme: CupertinoTextThemeData(
-      primaryColor: KinfitColors.green,
+      primaryColor: KinfitColors.primary,
       textStyle: TextStyle(
         fontFamily: 'CupertinoSystemText',
         fontSize: 17,
@@ -67,8 +73,8 @@ ThemeData get kinfitTheme => ThemeData(
   ),
   scaffoldBackgroundColor: KinfitColors.canvas,
   colorScheme: ColorScheme.fromSeed(
-    seedColor: KinfitColors.green,
-    primary: KinfitColors.green,
+    seedColor: KinfitColors.brandOrange,
+    primary: KinfitColors.primary,
     brightness: KinfitColors.isDark ? Brightness.dark : Brightness.light,
     surface: KinfitColors.surface,
     onSurface: KinfitColors.ink,
@@ -135,7 +141,7 @@ ThemeData get kinfitTheme => ThemeData(
   navigationBarTheme: NavigationBarThemeData(
     height: 72,
     backgroundColor: KinfitColors.surface,
-    indicatorColor: KinfitColors.green.withValues(alpha: .1),
+    indicatorColor: KinfitColors.brandOrange.withValues(alpha: .13),
     indicatorShape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(17),
     ),
@@ -150,13 +156,15 @@ ThemeData get kinfitTheme => ThemeData(
             ? FontWeight.w700
             : FontWeight.w500,
         color: states.contains(WidgetState.selected)
-            ? KinfitColors.green
+            ? KinfitColors.accent
             : KinfitColors.muted,
       ),
     ),
   ),
   filledButtonTheme: FilledButtonThemeData(
     style: FilledButton.styleFrom(
+      backgroundColor: KinfitColors.brandOrange,
+      foregroundColor: KinfitColors.onBrandOrange,
       minimumSize: const Size(44, 52),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(
@@ -166,6 +174,9 @@ ThemeData get kinfitTheme => ThemeData(
       textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
       tapTargetSize: MaterialTapTargetSize.padded,
     ),
+  ),
+  textButtonTheme: TextButtonThemeData(
+    style: TextButton.styleFrom(foregroundColor: KinfitColors.accent),
   ),
   dividerTheme: DividerThemeData(
     color: KinfitColors.line,
@@ -184,7 +195,7 @@ ThemeData get kinfitTheme => ThemeData(
     ),
     trackColor: WidgetStateProperty.resolveWith(
       (states) =>
-          states.contains(WidgetState.selected) ? KinfitColors.green : null,
+          states.contains(WidgetState.selected) ? KinfitColors.primary : null,
     ),
   ),
   inputDecorationTheme: InputDecorationTheme(
@@ -207,7 +218,7 @@ ThemeData get kinfitTheme => ThemeData(
       borderRadius: BorderRadius.circular(
         defaultTargetPlatform == TargetPlatform.iOS ? 12 : 14,
       ),
-      borderSide: const BorderSide(color: KinfitColors.green, width: 1.5),
+      borderSide: const BorderSide(color: KinfitColors.primary, width: 1.5),
     ),
   ),
 );

@@ -489,7 +489,7 @@ class _WorkoutScreenState extends State<WorkoutScreen>
           : AlertDialog(
               icon: const KinfitIcon(
                 Icons.check_circle_outline_rounded,
-                color: KinfitColors.green,
+                color: KinfitColors.trackingReady,
                 size: 38,
               ),
               title: Text(
@@ -553,7 +553,7 @@ class _WorkoutScreenState extends State<WorkoutScreen>
       ? Colors.red
       : (_pose?.confidence ?? 0) < .55
       ? KinfitColors.orange
-      : KinfitColors.green;
+      : KinfitColors.trackingReady;
   String get _time => _formatTime(
     widget.exercise.id == 'chair-stand-test'
         ? (30 - _seconds).clamp(0, 30)
@@ -623,7 +623,7 @@ class _WorkoutScreenState extends State<WorkoutScreen>
                       children: [
                         const KinfitIcon(
                           Icons.camera_alt_outlined,
-                          color: KinfitColors.green,
+                          color: KinfitColors.primary,
                           size: 35,
                         ),
                         const SizedBox(height: 8),
@@ -648,7 +648,7 @@ class _WorkoutScreenState extends State<WorkoutScreen>
         children: [
           KinfitIcon(
             Icons.lock_outline_rounded,
-            color: KinfitColors.green,
+            color: KinfitColors.primary,
             size: 19,
           ),
           SizedBox(width: 10),
