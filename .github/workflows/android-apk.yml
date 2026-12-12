@@ -36,6 +36,36 @@ jobs:
       - name: Install Flutter dependencies
         run: flutter pub get
 
+      - name: Configure Maven Central mirror
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/kinfit-maven-central.gradle" <<'GRADLE'
+          import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+
+          def centralMirror = 'https://maven-central.storage-download.googleapis.com/maven2'
+          def useCentralMirror = { repositories ->
+              repositories.withType(MavenArtifactRepository).configureEach { repo ->
+                  if (repo.url?.host in ['repo.maven.apache.org', 'repo1.maven.org']) {
+                      repo.url = centralMirror
+                  }
+              }
+          }
+
+          beforeSettings { settings ->
+              def plugins = settings.pluginManagement.repositories
+              plugins.google()
+              plugins.maven { url = centralMirror }
+              plugins.gradlePluginPortal()
+              useCentralMirror(plugins)
+              useCentralMirror(settings.dependencyResolutionManagement.repositories)
+          }
+
+          beforeProject { project ->
+              useCentralMirror(project.buildscript.repositories)
+              useCentralMirror(project.repositories)
+          }
+          GRADLE
+
       - name: Build and verify signed APK
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
