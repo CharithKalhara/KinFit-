@@ -15,9 +15,6 @@ workflows:
       flutter: stable
       xcode: latest
       cocoapods: default
-      vars:
-        SUPABASE_URL: https://nxuxilxgzixwcchennhr.supabase.co
-        SUPABASE_PUBLISHABLE_KEY: sb_publishable_M4xZG0XRKddrsW9dYH_QPw_NY6Ox4ks
     scripts:
       - name: Install Flutter dependencies
         script: flutter pub get

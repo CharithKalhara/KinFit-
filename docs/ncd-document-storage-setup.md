@@ -20,13 +20,7 @@ secret/service-role key belongs in the app.
    The policy supports Firebase's default token role (`anon`) and
    `authenticated`, while validating the Firebase project claims in either
    case. This avoids putting an Admin SDK or service-role key in the app.
-4. Give the app the Project URL and Publishable key at build time. The current
-   Codemagic workflow already defines these two client-safe values in
-   `codemagic.yaml`; no Codemagic variable group is needed. The publishable key
-   is intended for client apps. Never put a Supabase secret/service-role key
-   in the workflow or app.
-
-   For local runs, pass the values explicitly:
+4. Give the app the Project URL and Publishable key at build time:
 
    ```powershell
    flutter run `
