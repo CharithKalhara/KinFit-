@@ -8,8 +8,9 @@ import 'auth_repository.dart';
 enum AuthPage { login, register, reset }
 
 class AuthScreen extends StatefulWidget {
-  const AuthScreen({super.key, required this.page});
+  const AuthScreen({super.key, required this.page, this.ncdTrack = false});
   final AuthPage page;
+  final bool ncdTrack;
   @override
   State<AuthScreen> createState() => _AuthScreenState();
 }
@@ -60,6 +61,7 @@ class _AuthScreenState extends State<AuthScreen> {
             name: _name.text.trim(),
             email: _email.text.trim(),
             password: _password.text,
+            ncdTrack: widget.ncdTrack,
           );
         case AuthPage.reset:
           await _auth.requestPasswordReset(_email.text.trim());
@@ -88,7 +90,10 @@ class _AuthScreenState extends State<AuthScreen> {
     };
     final subtitle = switch (widget.page) {
       AuthPage.login => 'Sign in to your Kinfit account.',
-      AuthPage.register => 'Create an account with your email address.',
+      AuthPage.register =>
+        widget.ncdTrack
+            ? 'Create an account to apply for NCD movement support.'
+            : 'Create your account for everyday movement coaching.',
       AuthPage.reset => 'We’ll send a reset link if an account exists.',
     };
     final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
@@ -165,8 +170,11 @@ class _AuthScreenState extends State<AuthScreen> {
                               color: KinfitColors.green.withValues(alpha: .1),
                               borderRadius: BorderRadius.circular(13),
                             ),
-                            child: const KinfitIcon(
-                              Icons.directions_run_rounded,
+                            child: KinfitIcon(
+                              widget.page == AuthPage.register &&
+                                      widget.ncdTrack
+                                  ? Icons.accessibility_new_rounded
+                                  : Icons.directions_run_rounded,
                               color: KinfitColors.green,
                               size: 22,
                             ),
@@ -174,7 +182,12 @@ class _AuthScreenState extends State<AuthScreen> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
-                              'Your in-room movement coach, ready when you are.',
+                              widget.page == AuthPage.register &&
+                                      widget.ncdTrack
+                                  ? 'After signup, submit your approval letter and current prescription for review.'
+                                  : widget.page == AuthPage.register
+                                  ? 'General fitness selected. You can start setting up your routine after signup.'
+                                  : 'Your in-room movement coach, ready when you are.',
                               style: Theme.of(context).textTheme.bodyMedium
                                   ?.copyWith(
                                     color: KinfitColors.ink,
@@ -300,7 +313,9 @@ class _AuthScreenState extends State<AuthScreen> {
                       ),
                     const SizedBox(height: 18),
                     Text(
-                      'Your account is protected by Firebase. Workout history stays on this device.',
+                      widget.page == AuthPage.register && widget.ncdTrack
+                          ? 'Your documents are stored privately and reviewed before NCD exercises are enabled.'
+                          : 'Your account is protected by Firebase. Workout history stays on this device.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: KinfitColors.muted,
