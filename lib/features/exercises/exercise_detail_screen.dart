@@ -70,7 +70,7 @@ class ExerciseDetailScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ColoredBox(
-              color: KinfitColors.header,
+              color: const Color(0xFF123D32),
               child: Padding(
                 padding: EdgeInsets.all(compact ? 16 : 20),
                 child: Column(
@@ -87,7 +87,7 @@ class ExerciseDetailScreen extends StatelessWidget {
                       Text(
                         'Workout ${number.toString().padLeft(2, '0')}',
                         style: text.labelLarge?.copyWith(
-                          color: KinfitColors.headerHighlight,
+                          color: const Color(0xFFD1E8DD),
                         ),
                       ),
                       const SizedBox(height: 4),

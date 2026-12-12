@@ -39,7 +39,7 @@ class ChairStandTestScreen extends StatelessWidget {
           ),
           child: const KinfitIcon(
             Icons.chair_alt_rounded,
-            color: KinfitColors.primary,
+            color: KinfitColors.green,
             size: 74,
           ),
         ),
@@ -68,7 +68,7 @@ class ChairStandTestScreen extends StatelessWidget {
                   child: Text(
                     '${item.key + 1}',
                     style: const TextStyle(
-                      color: KinfitColors.primary,
+                      color: KinfitColors.green,
                       fontWeight: FontWeight.w700,
                     ),
                   ),

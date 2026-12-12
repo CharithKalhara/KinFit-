@@ -72,12 +72,12 @@ private final class KinfitNativeTabBar: NSObject, UITabBarDelegate {
     tabBar.selectedItem = items.first
     tabBar.delegate = self
     tabBar.translatesAutoresizingMaskIntoConstraints = false
-    tabBar.tintColor = UIColor { traits in
-      if traits.userInterfaceStyle == .dark {
-        return UIColor(red: 255.0 / 255.0, green: 129.0 / 255.0, blue: 151.0 / 255.0, alpha: 1)
-      }
-      return UIColor(red: 186.0 / 255.0, green: 0, blue: 32.0 / 255.0, alpha: 1)
-    }
+    tabBar.tintColor = UIColor(
+      red: 31.0 / 255.0,
+      green: 116.0 / 255.0,
+      blue: 90.0 / 255.0,
+      alpha: 1
+    )
     tabBar.isHidden = true
     window.addSubview(tabBar)
 

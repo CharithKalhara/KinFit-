@@ -73,7 +73,7 @@ class _HealthCheckScreenState extends State<HealthCheckScreen> {
                       child: Text(
                         '${_pain.round()} / 10',
                         style: const TextStyle(
-                          color: KinfitColors.primary,
+                          color: KinfitColors.green,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -135,7 +135,7 @@ class _HealthCheckScreenState extends State<HealthCheckScreen> {
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
                       color: _condition == answer
-                          ? KinfitColors.primary
+                          ? KinfitColors.green
                           : KinfitColors.line,
                     ),
                   ),
@@ -145,7 +145,7 @@ class _HealthCheckScreenState extends State<HealthCheckScreen> {
                         _condition == answer
                             ? Icons.radio_button_checked
                             : Icons.radio_button_unchecked,
-                        color: KinfitColors.primary,
+                        color: KinfitColors.green,
                       ),
                       const SizedBox(width: 12),
                       Text(
@@ -167,7 +167,7 @@ class _HealthCheckScreenState extends State<HealthCheckScreen> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: KinfitColors.errorSurface,
+                color: KinfitColors.softOrange,
                 borderRadius: BorderRadius.circular(15),
               ),
               child: Text(

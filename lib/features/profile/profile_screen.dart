@@ -45,7 +45,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   backgroundColor: KinfitColors.softSurface,
                   child: KinfitIcon(
                     Icons.person_outline,
-                    color: KinfitColors.primary,
+                    color: KinfitColors.green,
                     size: 28,
                   ),
                 ),
@@ -241,7 +241,7 @@ class _PreferenceToggle extends StatelessWidget {
             ),
             CupertinoSwitch(
               value: value,
-              activeTrackColor: KinfitColors.primary,
+              activeTrackColor: KinfitColors.green,
               onChanged: onChanged,
             ),
           ],

@@ -94,9 +94,7 @@ class _AuthScreenState extends State<AuthScreen> {
     final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
     if (isIOS && widget.page == AuthPage.login) return _iosLogin(context);
 
-    if (widget.page == AuthPage.register) {
-      return isIOS ? _iosSignUp(context) : _signUp(context);
-    }
+    if (widget.page == AuthPage.register) return _signUp(context, isIOS);
     final isLogin = widget.page == AuthPage.login;
     final text = Theme.of(context).textTheme;
     return KinfitScaffold(
@@ -172,11 +170,12 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
-  Widget _signUp(BuildContext context) {
+  Widget _signUp(BuildContext context, bool isIOS) {
+    final text = Theme.of(context).textTheme;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
+      value: SystemUiOverlayStyle.light,
       child: KinfitScaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: _loginHeaderColor,
         body: SafeArea(
           child: AutofillGroup(
             child: Form(
@@ -186,26 +185,134 @@ class _AuthScreenState extends State<AuthScreen> {
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 children: [
-                  _signUpLogoBar(context, isIOS: false),
-                  _signUpTitle(context, compact: false),
-                  ColoredBox(
-                    color: _loginHeaderColor,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: KinfitColors.surface,
-                        borderRadius: const BorderRadius.vertical(
-                          top: Radius.circular(30),
-                        ),
-                      ),
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 480),
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(24, 26, 24, 24),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: _signUpFields(context),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 4, 24, 24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (isIOS)
+                          CupertinoButton(
+                            padding: EdgeInsets.zero,
+                            onPressed: _loading ? null : () => context.go('/'),
+                            child: const KinfitIcon(
+                              Icons.arrow_back_ios_new_rounded,
+                              color: Colors.white,
+                              semanticLabel: 'Back to experience selection',
                             ),
+                          )
+                        else
+                          IconButton(
+                            tooltip: 'Back to experience selection',
+                            onPressed: _loading ? null : () => context.go('/'),
+                            icon: const Icon(
+                              Icons.arrow_back,
+                              color: Colors.white,
+                            ),
+                          ),
+                        const SizedBox(height: 12),
+                        const KinfitLogoMark(size: 42),
+                        const SizedBox(height: 10),
+                        Text(
+                          'KinFit',
+                          style: text.titleLarge?.copyWith(color: Colors.white),
+                        ),
+                        const SizedBox(height: 10),
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            'Create your account',
+                            style: text.headlineMedium?.copyWith(
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          widget.ncdTrack
+                              ? 'NCD / arthritis support'
+                              : 'General fitness',
+                          style: text.bodyLarge?.copyWith(
+                            color: const Color(0xFFD1E8DD),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: KinfitColors.surface,
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(30),
+                      ),
+                    ),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 480),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(24, 26, 24, 24),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (widget.ncdTrack) ...[
+                                _messageBox(
+                                  'After creating your account, submit your approval letter and current prescription for review.',
+                                  isError: false,
+                                ),
+                                const SizedBox(height: 18),
+                              ],
+                              _formField(
+                                context,
+                                controller: _name,
+                                label: 'Full name',
+                                symbol: 'person',
+                                autofillHints: const [AutofillHints.name],
+                                validator: (value) =>
+                                    (value?.trim().length ?? 0) < 2
+                                    ? 'Enter your name'
+                                    : null,
+                              ),
+                              const SizedBox(height: 14),
+                              _formField(
+                                context,
+                                controller: _email,
+                                label: 'Email address',
+                                symbol: 'envelope',
+                                keyboardType: TextInputType.emailAddress,
+                                autofillHints: const [AutofillHints.email],
+                                validator: _emailValidator,
+                              ),
+                              const SizedBox(height: 14),
+                              _passwordField(context),
+                              const SizedBox(height: 14),
+                              _formField(
+                                context,
+                                controller: _confirm,
+                                label: 'Confirm password',
+                                symbol: 'lock',
+                                obscureText: _obscure,
+                                last: true,
+                                validator: (value) => value != _password.text
+                                    ? 'Passwords do not match'
+                                    : null,
+                              ),
+                              ..._formMessages(),
+                              const SizedBox(height: 20),
+                              PrimaryButton(
+                                label: _loading
+                                    ? 'Creating account…'
+                                    : 'Create account',
+                                onPressed: _loading ? null : _submit,
+                              ),
+                              const SizedBox(height: 10),
+                              Center(
+                                child: KinfitTextButton(
+                                  onPressed: _loading
+                                      ? null
+                                      : () => context.go('/auth/login'),
+                                  label: 'Already have an account? Sign in',
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
@@ -218,247 +325,6 @@ class _AuthScreenState extends State<AuthScreen> {
         ),
       ),
     );
-  }
-
-  Widget _iosSignUp(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
-      child: CupertinoPageScaffold(
-        backgroundColor: KinfitColors.surface,
-        child: DefaultTextStyle(
-          style: text.bodyMedium!,
-          child: Column(
-            children: [
-              ColoredBox(
-                color: Colors.white,
-                child: SizedBox(
-                  width: double.infinity,
-                  height: MediaQuery.paddingOf(context).top,
-                ),
-              ),
-              Expanded(
-                child: SafeArea(
-                  top: false,
-                  child: AutofillGroup(
-                    child: Form(
-                      key: _formKey,
-                      child: SingleChildScrollView(
-                        // This has zero scroll extent when the form fits.
-                        // Keep the fields reachable when the keyboard or large
-                        // accessibility text reduces the available space.
-                        physics: const ClampingScrollPhysics(),
-                        keyboardDismissBehavior:
-                            ScrollViewKeyboardDismissBehavior.onDrag,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _signUpLogoBar(context, isIOS: true),
-                            _signUpTitle(context, compact: true),
-                            ColoredBox(
-                              color: _loginHeaderColor,
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  color: KinfitColors.surface,
-                                  borderRadius: const BorderRadius.vertical(
-                                    top: Radius.circular(26),
-                                  ),
-                                ),
-                                child: Center(
-                                  child: ConstrainedBox(
-                                    constraints: const BoxConstraints(
-                                      maxWidth: 480,
-                                    ),
-                                    child: Padding(
-                                      padding: const EdgeInsets.fromLTRB(
-                                        22,
-                                        17,
-                                        22,
-                                        8,
-                                      ),
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.stretch,
-                                        children: _signUpFields(
-                                          context,
-                                          compact: true,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _signUpLogoBar(BuildContext context, {required bool isIOS}) =>
-      ColoredBox(
-        color: Colors.white,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Row(
-                children: [
-                  if (isIOS)
-                    CupertinoButton(
-                      padding: EdgeInsets.zero,
-                      onPressed: _loading ? null : () => context.go('/'),
-                      child: const KinfitIcon(
-                        Icons.arrow_back_ios_new_rounded,
-                        color: KinfitColors.primary,
-                        size: 19,
-                        semanticLabel: 'Back to experience selection',
-                      ),
-                    )
-                  else
-                    IconButton(
-                      tooltip: 'Back to experience selection',
-                      onPressed: _loading ? null : () => context.go('/'),
-                      icon: const Icon(
-                        Icons.arrow_back,
-                        color: KinfitColors.primary,
-                      ),
-                    ),
-                  const KinfitLogoMark(size: 30),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'KinFit',
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: KinfitColors.brandInk,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-
-  Widget _signUpTitle(BuildContext context, {required bool compact}) {
-    final text = Theme.of(context).textTheme;
-    return ColoredBox(
-      color: _loginHeaderColor,
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              22,
-              compact ? 12 : 20,
-              22,
-              compact ? 14 : 22,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    'Create your account',
-                    style: (compact ? text.headlineSmall : text.headlineMedium)
-                        ?.copyWith(color: Colors.white),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  widget.ncdTrack
-                      ? 'NCD / arthritis support'
-                      : 'General fitness',
-                  style: text.bodyMedium?.copyWith(
-                    color: KinfitColors.headerHighlight,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  List<Widget> _signUpFields(BuildContext context, {bool compact = false}) {
-    final gap = SizedBox(height: compact ? 8 : 14);
-    return [
-      if (widget.ncdTrack) ...[
-        if (compact)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 2),
-            child: Text(
-              'After sign-up, submit your approval letter and prescription for review.',
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-          )
-        else
-          _messageBox(
-            'After creating your account, submit your approval letter and current prescription for review.',
-            isError: false,
-          ),
-        SizedBox(height: compact ? 10 : 18),
-      ],
-      _formField(
-        context,
-        controller: _name,
-        label: 'Full name',
-        symbol: 'person',
-        autofillHints: const [AutofillHints.name],
-        validator: (value) =>
-            (value?.trim().length ?? 0) < 2 ? 'Enter your name' : null,
-      ),
-      gap,
-      _formField(
-        context,
-        controller: _email,
-        label: 'Email address',
-        symbol: 'envelope',
-        keyboardType: TextInputType.emailAddress,
-        autofillHints: const [AutofillHints.email],
-        validator: _emailValidator,
-      ),
-      gap,
-      _passwordField(context),
-      gap,
-      _formField(
-        context,
-        controller: _confirm,
-        label: 'Confirm password',
-        symbol: 'lock',
-        obscureText: _obscure,
-        last: true,
-        validator: (value) =>
-            value != _password.text ? 'Passwords do not match' : null,
-      ),
-      ..._formMessages(),
-      SizedBox(height: compact ? 14 : 20),
-      PrimaryButton(
-        label: _loading ? 'Creating account…' : 'Create account',
-        onPressed: _loading ? null : _submit,
-      ),
-      if (!compact) const SizedBox(height: 10),
-      Center(
-        child: KinfitTextButton(
-          onPressed: _loading ? null : () => context.go('/auth/login'),
-          label: compact
-              ? 'Already registered? Sign in'
-              : 'Already have an account? Sign in',
-        ),
-      ),
-    ];
   }
 
   List<Widget> _formMessages() => [
@@ -508,24 +374,17 @@ class _AuthScreenState extends State<AuthScreen> {
     final action = last ? TextInputAction.done : TextInputAction.next;
     void toggle() => setState(() => _obscure = !_obscure);
     if (Theme.of(context).platform == TargetPlatform.iOS) {
-      final compact = widget.page == AuthPage.register;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: EdgeInsets.only(bottom: compact ? 3 : 6),
-            child: Text(
-              label,
-              style: compact
-                  ? Theme.of(context).textTheme.labelLarge
-                  : Theme.of(context).textTheme.titleMedium,
-            ),
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Text(label, style: Theme.of(context).textTheme.titleMedium),
           ),
           _iosField(
             controller: controller,
             label: label,
             symbol: symbol,
-            compact: compact,
             validator: validator,
             keyboardType: keyboardType,
             textCapitalization: capitalization,
@@ -575,11 +434,11 @@ class _AuthScreenState extends State<AuthScreen> {
     _ => Icons.lock_outline,
   };
 
-  static const _loginHeaderColor = KinfitColors.header;
+  static const _loginHeaderColor = Color(0xFF123D32);
 
   Widget _iosLogin(BuildContext context) =>
       AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.dark,
+        value: SystemUiOverlayStyle.light,
         child: CupertinoPageScaffold(
           backgroundColor: KinfitColors.surface,
           child: DefaultTextStyle(
@@ -587,7 +446,7 @@ class _AuthScreenState extends State<AuthScreen> {
             child: Column(
               children: [
                 ColoredBox(
-                  color: Colors.white,
+                  color: _loginHeaderColor,
                   child: SizedBox(
                     width: double.infinity,
                     height: MediaQuery.paddingOf(context).top,
@@ -621,7 +480,7 @@ class _AuthScreenState extends State<AuthScreen> {
   Widget _iosLoginHeader(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     return ColoredBox(
-      color: Colors.white,
+      color: _loginHeaderColor,
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),
@@ -637,7 +496,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     onPressed: _loading ? null : () => context.go('/'),
                     child: const KinfitIcon(
                       Icons.arrow_back_ios_new_rounded,
-                      color: KinfitColors.primary,
+                      color: CupertinoColors.white,
                       size: 20,
                       semanticLabel: 'Back to account options',
                     ),
@@ -650,7 +509,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   'KinFit',
                   textAlign: TextAlign.center,
                   style: textTheme.headlineMedium?.copyWith(
-                    color: KinfitColors.brandInk,
+                    color: CupertinoColors.white,
                     fontSize: 36,
                   ),
                 ),
@@ -659,7 +518,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   'Your in-room movement coach',
                   textAlign: TextAlign.center,
                   style: textTheme.bodyMedium?.copyWith(
-                    color: KinfitColors.primary,
+                    color: const Color(0xFFD1E8DD),
                   ),
                 ),
               ],
@@ -671,7 +530,9 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   Widget _iosLoginPanel(BuildContext context) {
-    final linkColor = KinfitColors.accent;
+    final linkColor = KinfitColors.isDark
+        ? const Color(0xFF82D3AF)
+        : KinfitColors.green;
     return ColoredBox(
       color: _loginHeaderColor,
       child: DecoratedBox(
@@ -739,13 +600,10 @@ class _AuthScreenState extends State<AuthScreen> {
                     ),
                     const SizedBox(height: 12),
                   ],
-                  CupertinoButton(
+                  CupertinoButton.filled(
                     minimumSize: const Size(44, 52),
                     borderRadius: BorderRadius.circular(14),
-                    color: KinfitColors.primary,
-                    foregroundColor: _loading
-                        ? KinfitColors.muted
-                        : KinfitColors.onPrimary,
+                    foregroundColor: CupertinoColors.white,
                     onPressed: _loading ? null : _submit,
                     child: _loading
                         ? Semantics(
@@ -783,14 +641,12 @@ class _AuthScreenState extends State<AuthScreen> {
     Iterable<String>? autofillHints,
     bool obscureText = false,
     bool showVisibilityButton = false,
-    bool compact = false,
     VoidCallback? onToggleVisibility,
     ValueChanged<String>? onFieldSubmitted,
   }) => Container(
-    constraints: compact ? const BoxConstraints(minHeight: 44) : null,
     decoration: BoxDecoration(
-      color: compact ? KinfitColors.softSurface : KinfitColors.surface,
-      border: compact ? null : Border.all(color: KinfitColors.line),
+      color: KinfitColors.surface,
+      border: Border.all(color: KinfitColors.line),
       borderRadius: BorderRadius.circular(14),
     ),
     child: Row(
@@ -798,28 +654,16 @@ class _AuthScreenState extends State<AuthScreen> {
         Expanded(
           child: CupertinoTextFormFieldRow(
             controller: controller,
-            placeholder: compact
-                ? switch (symbol) {
-                    'person' => 'First and last name',
-                    'envelope' => 'name@example.com',
-                    _ =>
-                      controller == _confirm
-                          ? 'Re-enter password'
-                          : 'At least 8 characters',
-                  }
-                : label,
+            placeholder: label,
             prefix: Padding(
               padding: const EdgeInsets.only(right: 9),
               child: KinfitIcon(_fieldIcon(symbol)),
             ),
-            padding: EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: compact ? 10 : 14,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
             decoration: const BoxDecoration(),
             style: TextStyle(color: KinfitColors.ink, fontSize: 16),
             placeholderStyle: TextStyle(color: KinfitColors.muted),
-            cursorColor: KinfitColors.primary,
+            cursorColor: KinfitColors.green,
             keyboardType: keyboardType,
             textInputAction: textInputAction,
             textCapitalization: textCapitalization,

@@ -7,12 +7,6 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-val releaseKeystore = providers.environmentVariable("KINFIT_ANDROID_KEYSTORE_PATH").orNull
-val releasePassword = providers.environmentVariable("KINFIT_ANDROID_KEYSTORE_PASSWORD").orNull
-require((releaseKeystore == null) == (releasePassword == null)) {
-    "Set both KINFIT_ANDROID_KEYSTORE_PATH and KINFIT_ANDROID_KEYSTORE_PASSWORD for release signing."
-}
-
 android {
     namespace = "com.kinfit.kinfit"
     compileSdk = flutter.compileSdkVersion
@@ -35,24 +29,11 @@ android {
         versionName = flutter.versionName
     }
 
-    signingConfigs {
-        if (releaseKeystore != null) {
-            create("distribution") {
-                storeFile = file(releaseKeystore)
-                storeType = "PKCS12"
-                storePassword = releasePassword
-                keyAlias = "kinfit"
-                keyPassword = releasePassword
-            }
-        }
-    }
-
     buildTypes {
         release {
-            // Preserve local release runs when distribution credentials are absent.
-            signingConfig = signingConfigs.getByName(
-                if (releaseKeystore == null) "debug" else "distribution"
-            )
+            // TODO: Add your own signing config for the release build.
+            // Signing with the debug keys for now, so `flutter run --release` works.
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 }

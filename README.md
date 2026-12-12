@@ -4,16 +4,6 @@ Kinfit is a Flutter app for privacy-conscious movement coaching. Pose estimation
 uses Google's MediaPipe Pose Landmarker model on device. The app is an early
 development build, not a medical device.
 
-## Download for Android
-
-[Download the latest KinFit APK](https://github.com/CharithKalhara/KinFit-Android_IOS/releases/latest/download/KinFit.apk)
-
-GitHub Actions builds a signed APK on each push to `main` and publishes it to
-[Releases](https://github.com/CharithKalhara/KinFit-Android_IOS/releases).
-You can also run **Build and publish Android APK** manually from the Actions tab.
-An existing installation signed with an Android debug key must be removed
-before installing the first distribution build. Uninstalling removes local app data.
-
 ## Run locally
 
 1. Install Flutter 3.44 or newer, an Android toolchain, and target Android 9 / API 28 or later. iOS builds target iOS 15 or later and require macOS with Xcode.

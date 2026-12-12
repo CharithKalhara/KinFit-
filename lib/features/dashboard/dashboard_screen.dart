@@ -153,7 +153,6 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
     final page = _tab == 0 ? _home(context) : _secondary(context, titles[_tab]);
     return KinfitScaffold(
       appBar: KinfitAppBar(
-        backgroundColor: Colors.white,
         leadingTitle: true,
         title: Row(
           mainAxisSize: MainAxisSize.min,
@@ -163,7 +162,6 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
             Text(
               'KinFit',
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                color: KinfitColors.brandInk,
                 fontSize: 18,
                 letterSpacing: -.35,
               ),
@@ -175,10 +173,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
             CupertinoButton(
               padding: EdgeInsets.zero,
               onPressed: () => context.push('/profile'),
-              child: const KinfitIcon(
-                Icons.person_outline,
-                color: KinfitColors.primary,
-              ),
+              child: const KinfitIcon(Icons.person_outline),
             )
           else
             IconButton(
@@ -186,10 +181,10 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
               onPressed: () => context.push('/profile'),
               icon: CircleAvatar(
                 radius: 17,
-                backgroundColor: KinfitColors.brandTint,
-                child: const KinfitIcon(
+                backgroundColor: KinfitColors.softSurface,
+                child: KinfitIcon(
                   Icons.person_outline,
-                  color: KinfitColors.primary,
+                  color: KinfitColors.green,
                   size: 20,
                 ),
               ),
@@ -235,7 +230,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
     final text = Theme.of(context).textTheme;
     final headerColor = KinfitColors.isDark
         ? KinfitColors.raisedSurface
-        : KinfitColors.header;
+        : const Color(0xFF123D32);
     final availableExercises = exercises.where((e) => e.modes.contains(_mode));
     return ListView(
       key: const PageStorageKey('today'),
@@ -253,7 +248,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
                     context,
                   ).formatMediumDate(DateTime.now()),
                   style: text.labelLarge?.copyWith(
-                    color: KinfitColors.headerHighlight,
+                    color: const Color(0xFFD1E8DD),
                   ),
                 ),
                 const SizedBox(height: 5),
@@ -357,7 +352,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
           padding: const EdgeInsets.all(14),
           child: Row(
             children: [
-              KinfitIcon(icon, size: 21, color: KinfitColors.primary),
+              KinfitIcon(icon, size: 21, color: KinfitColors.green),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -532,7 +527,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
                             padding: EdgeInsets.only(top: 2),
                             child: KinfitIcon(
                               Icons.check_circle_outline,
-                              color: KinfitColors.primary,
+                              color: KinfitColors.green,
                               size: 20,
                             ),
                           ),
@@ -612,12 +607,12 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
                     ),
                     decoration: BoxDecoration(
                       color: activeDays.contains(date)
-                          ? KinfitColors.primary
+                          ? KinfitColors.green
                           : KinfitColors.surface,
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
                         color: date == today
-                            ? KinfitColors.primary
+                            ? KinfitColors.green
                             : KinfitColors.line,
                       ),
                     ),
@@ -657,7 +652,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
             borderRadius: BorderRadius.circular(11),
           ),
           alignment: Alignment.center,
-          child: KinfitIcon(icon, color: KinfitColors.primary, size: 18),
+          child: KinfitIcon(icon, color: KinfitColors.green, size: 18),
         ),
         const SizedBox(height: 10),
         Text(
@@ -699,7 +694,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
             _mode == UserMode.general
                 ? Icons.bolt_rounded
                 : Icons.favorite_outline,
-            color: KinfitColors.headerHighlight,
+            color: KinfitColors.lime,
           ),
         ),
         const SizedBox(width: 13),
@@ -714,7 +709,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
                   UserMode.ncd => 'Arthritis support',
                 },
                 style: const TextStyle(
-                  color: KinfitColors.headerHighlight,
+                  color: KinfitColors.lime,
                   fontSize: 10,
                   letterSpacing: 1,
                   fontWeight: FontWeight.w800,
@@ -823,7 +818,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
       ),
       child: Row(
         children: [
-          const KinfitIcon(Icons.timer_outlined, color: KinfitColors.primary),
+          const KinfitIcon(Icons.timer_outlined, color: KinfitColors.green),
           const SizedBox(width: 11),
           Expanded(
             child: Column(
@@ -844,7 +839,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
               ],
             ),
           ),
-          const KinfitIcon(Icons.chevron_right, color: KinfitColors.primary),
+          const KinfitIcon(Icons.chevron_right, color: KinfitColors.green),
         ],
       ),
     ),
@@ -891,7 +886,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
             ),
             const KinfitIcon(
               Icons.arrow_forward_rounded,
-              color: KinfitColors.primary,
+              color: KinfitColors.green,
             ),
           ],
         ),
@@ -908,11 +903,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        KinfitIcon(
-          Icons.shield_outlined,
-          color: KinfitColors.primary,
-          size: 19,
-        ),
+        KinfitIcon(Icons.shield_outlined, color: KinfitColors.green, size: 19),
         SizedBox(width: 10),
         Expanded(
           child: Text(
@@ -961,7 +952,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
                   children: [
                     const KinfitIcon(
                       Icons.insights_rounded,
-                      color: KinfitColors.primary,
+                      color: KinfitColors.green,
                       size: 42,
                     ),
                     const SizedBox(height: 12),
@@ -987,14 +978,14 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
                   decoration: BoxDecoration(
                     color: KinfitColors.isDark
                         ? KinfitColors.raisedSurface
-                        : KinfitColors.header,
+                        : const Color(0xFF1A382F),
                     borderRadius: BorderRadius.circular(19),
                   ),
                   child: Row(
                     children: [
                       const KinfitIcon(
                         Icons.check_circle_outline,
-                        color: KinfitColors.headerHighlight,
+                        color: KinfitColors.lime,
                         size: 30,
                       ),
                       const SizedBox(width: 12),
@@ -1028,7 +1019,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
                           children: [
                             const KinfitIcon(
                               Icons.sports_gymnastics_rounded,
-                              color: KinfitColors.primary,
+                              color: KinfitColors.green,
                             ),
                             const SizedBox(width: 11),
                             Expanded(
@@ -1081,7 +1072,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
                     children: [
                       KinfitIcon(
                         Icons.person_outline,
-                        color: KinfitColors.primary,
+                        color: KinfitColors.green,
                       ),
                       SizedBox(width: 11),
                       Expanded(child: Text('Profile & settings')),
@@ -1111,7 +1102,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
     child: Text(
       label,
       style: Theme.of(context).textTheme.labelMedium?.copyWith(
-        color: KinfitColors.primary,
+        color: KinfitColors.green,
         fontWeight: FontWeight.w700,
       ),
     ),

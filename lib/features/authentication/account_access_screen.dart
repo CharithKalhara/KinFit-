@@ -235,7 +235,7 @@ class _AccountAccessScreenState extends State<AccountAccessScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: KinfitColors.primary,
+        color: KinfitColors.green,
         borderRadius: BorderRadius.circular(22),
       ),
       child: Row(
@@ -252,7 +252,7 @@ class _AccountAccessScreenState extends State<AccountAccessScreen> {
               isPending
                   ? Icons.verified_user_outlined
                   : Icons.favorite_outline_rounded,
-              color: KinfitColors.headerHighlight,
+              color: KinfitColors.lime,
               size: 23,
             ),
           ),
@@ -264,7 +264,7 @@ class _AccountAccessScreenState extends State<AccountAccessScreen> {
                 Text(
                   isPending ? 'APPLICATION UPDATE' : 'A PERSONAL MOVEMENT PLAN',
                   style: const TextStyle(
-                    color: KinfitColors.headerHighlight,
+                    color: KinfitColors.lime,
                     fontSize: 10,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 1.1,
@@ -325,7 +325,7 @@ class _AccountAccessScreenState extends State<AccountAccessScreen> {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: primary
-              ? KinfitColors.primary.withValues(alpha: .22)
+              ? KinfitColors.green.withValues(alpha: .22)
               : KinfitColors.line,
         ),
       ),
@@ -347,7 +347,7 @@ class _AccountAccessScreenState extends State<AccountAccessScreen> {
                 Text(
                   action,
                   style: TextStyle(
-                    color: KinfitColors.primary,
+                    color: KinfitColors.green,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -357,7 +357,7 @@ class _AccountAccessScreenState extends State<AccountAccessScreen> {
           const SizedBox(width: 8),
           const KinfitIcon(
             Icons.arrow_forward_ios_rounded,
-            color: KinfitColors.primary,
+            color: KinfitColors.green,
             size: 16,
           ),
         ],
@@ -420,10 +420,7 @@ class _AccountAccessScreenState extends State<AccountAccessScreen> {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const KinfitIcon(
-          Icons.info_outline_rounded,
-          color: KinfitColors.primary,
-        ),
+        const KinfitIcon(Icons.info_outline_rounded, color: KinfitColors.green),
         const SizedBox(width: 10),
         Expanded(
           child: Text(
@@ -448,7 +445,7 @@ class _AccountAccessScreenState extends State<AccountAccessScreen> {
       children: [
         const KinfitIcon(
           Icons.lock_outline_rounded,
-          color: KinfitColors.primary,
+          color: KinfitColors.green,
           size: 19,
         ),
         const SizedBox(width: 10),
@@ -476,7 +473,7 @@ class _AccountAccessScreenState extends State<AccountAccessScreen> {
           border: Border.all(
             color: file == null
                 ? KinfitColors.line
-                : KinfitColors.primary.withValues(alpha: .45),
+                : KinfitColors.green.withValues(alpha: .45),
           ),
           borderRadius: BorderRadius.circular(18),
         ),
@@ -507,7 +504,7 @@ class _AccountAccessScreenState extends State<AccountAccessScreen> {
             Text(
               file == null ? 'Choose' : 'Change',
               style: TextStyle(
-                color: KinfitColors.primary,
+                color: KinfitColors.green,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -524,13 +521,13 @@ class _AccountAccessScreenState extends State<AccountAccessScreen> {
       color: KinfitColors.softSurface,
       borderRadius: BorderRadius.circular(14),
     ),
-    child: KinfitIcon(icon, color: KinfitColors.primary, size: 21),
+    child: KinfitIcon(icon, color: KinfitColors.green, size: 21),
   );
 
   Widget _messageCard(String message, {required bool isError}) => Container(
     padding: const EdgeInsets.all(13),
     decoration: BoxDecoration(
-      color: isError ? KinfitColors.errorSurface : KinfitColors.softSurface,
+      color: isError ? KinfitColors.softOrange : KinfitColors.softSurface,
       borderRadius: BorderRadius.circular(14),
     ),
     child: Text(
@@ -538,7 +535,7 @@ class _AccountAccessScreenState extends State<AccountAccessScreen> {
       style: TextStyle(
         color: isError
             ? Theme.of(context).colorScheme.error
-            : KinfitColors.primary,
+            : KinfitColors.green,
       ),
     ),
   );
