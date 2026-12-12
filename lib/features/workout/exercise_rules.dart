@@ -81,6 +81,22 @@ ExerciseRule ruleFor(Exercise exercise) => switch (exercise.id) {
     bottomAngle: 95,
     label: 'Knee bend',
   ),
+  'seated-hip-march' => const ExerciseRule(
+    a: 11,
+    b: 23,
+    c: 25,
+    readyAngle: 85,
+    bottomAngle: 65,
+    label: 'Hip bend',
+  ),
+  'seated-elbow-bend' => const ExerciseRule(
+    a: 11,
+    b: 13,
+    c: 15,
+    readyAngle: 145,
+    bottomAngle: 100,
+    label: 'Elbow bend',
+  ),
   _ => throw ArgumentError(
     'Exercise is not supported for live monitoring: ${exercise.id}',
   ),

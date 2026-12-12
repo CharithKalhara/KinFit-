@@ -19,7 +19,12 @@ import 'movement_engine.dart';
 import 'workout_history.dart';
 
 class WorkoutScreen extends StatefulWidget {
-  const WorkoutScreen({super.key, required this.exercise});
+  const WorkoutScreen({
+    super.key,
+    required this.exercise,
+    required this.accountUid,
+  });
+  final String accountUid;
   final Exercise exercise;
   @override
   State<WorkoutScreen> createState() => _WorkoutScreenState();
@@ -94,7 +99,14 @@ class _WorkoutScreenState extends State<WorkoutScreen>
 
   bool _poseServiceReady = false;
 
+  bool get _seatedMobility => const {
+    'seated-knee-extension',
+    'seated-hip-march',
+    'seated-elbow-bend',
+  }.contains(widget.exercise.id);
+
   bool get _requiresFullBody =>
+      !_seatedMobility &&
       widget.exercise.id != 'bicep-curl' &&
       widget.exercise.id != 'wall-push-up' &&
       widget.exercise.id != 'push-up';
@@ -127,7 +139,15 @@ class _WorkoutScreenState extends State<WorkoutScreen>
             orElse: () => cameras.first,
           );
       if (!_poseServiceReady) {
-        await _poseService.initialize(requireFullBody: _requiresFullBody);
+        await _poseService.initialize(
+          requireFullBody: _requiresFullBody,
+          jointTriples: _seatedMobility
+              ? [
+                  [_rule.a, _rule.b, _rule.c],
+                  [_rule.a + 1, _rule.b + 1, _rule.c + 1],
+                ]
+              : null,
+        );
         _poseServiceReady = true;
         _poseSubscription = _poseService.frames.listen((frame) {
           if (!mounted) return;
@@ -326,6 +346,8 @@ class _WorkoutScreenState extends State<WorkoutScreen>
             ? 'Rise from the chair when you feel ready.'
             : widget.exercise.id == 'push-up'
             ? 'Find a stable push-up position and keep your shoulders, elbows, and wrists in view.'
+            : _seatedMobility
+            ? 'Sit comfortably and move when you are ready.'
             : 'Find a comfortable standing position.',
       ),
     );
@@ -372,6 +394,8 @@ class _WorkoutScreenState extends State<WorkoutScreen>
           _say(
             widget.exercise.id == 'push-up'
                 ? 'Press back up slowly and with control.'
+                : _seatedMobility
+                ? 'Return slowly to the starting position.'
                 : 'Now rise slowly and with control.',
           ),
         );
@@ -400,6 +424,7 @@ class _WorkoutScreenState extends State<WorkoutScreen>
       });
     final repetitions = _movementUpdate?.repetitions ?? 0;
     await WorkoutHistory.save(
+      widget.accountUid,
       WorkoutRecord(
         name: widget.exercise.name,
         repetitions: repetitions,
@@ -468,6 +493,9 @@ class _WorkoutScreenState extends State<WorkoutScreen>
     if (_cameraError != null) return _cameraError!;
     final pose = _pose;
     if (pose == null || pose.confidence < .55) {
+      if (_seatedMobility) {
+        return 'Use a side view and keep the moving limb in view.';
+      }
       return _requiresFullBody
           ? 'Move back until your shoulders, hips, knees, and ankles are in view.'
           : 'Move back until your shoulders, elbows, and wrists are in view.';
@@ -480,10 +508,14 @@ class _WorkoutScreenState extends State<WorkoutScreen>
     if (update.repetitions == 0 && update.phase == MovementPhase.waiting)
       return widget.exercise.id == 'push-up'
           ? 'Extend your arms to find the starting position.'
+          : _seatedMobility
+          ? 'Return to the seated starting position.'
           : 'Find a comfortable standing position.';
     if (update.phase == MovementPhase.bottom)
       return widget.exercise.id == 'push-up'
           ? 'Press back up slowly and with control.'
+          : _seatedMobility
+          ? 'Return slowly to the starting position.'
           : 'Now rise slowly and with control.';
     return 'Move at a steady, comfortable pace.';
   }
@@ -540,7 +572,9 @@ class _WorkoutScreenState extends State<WorkoutScreen>
     Text('Set up your space', style: Theme.of(context).textTheme.headlineSmall),
     const SizedBox(height: 8),
     Text(
-      'Place your phone where you can see yourself from head to feet. A side view works best for this movement.',
+      _seatedMobility
+          ? 'Place your phone beside the chair so the camera can see the moving limb.'
+          : 'Place your phone where you can see yourself from head to feet. A side view works best for this movement.',
       style: Theme.of(context).textTheme.bodyLarge,
     ),
     const SizedBox(height: 18),

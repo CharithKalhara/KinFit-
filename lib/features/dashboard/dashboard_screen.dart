@@ -14,7 +14,9 @@ import '../exercises/exercise.dart';
 import '../workout/workout_history.dart';
 
 class DashboardScreen extends StatefulWidget {
-  const DashboardScreen({super.key});
+  const DashboardScreen({super.key, this.accountUid, this.ncd = false});
+  final String? accountUid;
+  final bool ncd;
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
 }
@@ -29,8 +31,12 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
   @override
   void initState() {
     super.initState();
-    _workoutHistory = WorkoutHistory.read();
-    _loadMode();
+    _workoutHistory = WorkoutHistory.read(widget.accountUid);
+    if (widget.ncd) {
+      _mode = UserMode.ncd;
+    } else {
+      _loadMode();
+    }
     if (defaultTargetPlatform == TargetPlatform.iOS) {
       nativeTabChannel.setMethodCallHandler((call) async {
         if (call.method == 'selectTab' && call.arguments is int) {
@@ -62,7 +68,8 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
   }
 
   void _refreshWorkoutHistory() {
-    if (mounted) setState(() => _workoutHistory = WorkoutHistory.read());
+    if (mounted)
+      setState(() => _workoutHistory = WorkoutHistory.read(widget.accountUid));
   }
 
   void _setNativeTabBarVisible(bool visible) {
@@ -229,6 +236,14 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
       const SizedBox(height: 24),
       _activityStats(),
       const SizedBox(height: 24),
+      if (widget.ncd) ...[
+        const Text(
+          'Follow your clinician’s exercise plan and use only the movements they recommend.',
+        ),
+        const SizedBox(height: 16),
+        _checkinCard(context),
+        const SizedBox(height: 25),
+      ],
       if (_mode == UserMode.supportive) ...[
         _checkinCard(context),
         const SizedBox(height: 12),
@@ -418,9 +433,11 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                _mode == UserMode.general
-                    ? 'GENERAL FITNESS'
-                    : 'SUPPORTED MOVEMENT',
+                switch (_mode) {
+                  UserMode.general => 'GENERAL FITNESS',
+                  UserMode.supportive => 'SUPPORTED MOVEMENT',
+                  UserMode.ncd => 'ARTHRITIS TRACK',
+                },
                 style: const TextStyle(
                   color: KinfitColors.lime,
                   fontSize: 10,
@@ -430,9 +447,11 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
               ),
               const SizedBox(height: 4),
               Text(
-                _mode == UserMode.general
-                    ? 'Your training space'
-                    : 'Comfort comes first',
+                switch (_mode) {
+                  UserMode.general => 'Your training space',
+                  UserMode.supportive => 'Comfort comes first',
+                  UserMode.ncd => 'Approved for access',
+                },
                 style: TextStyle(
                   color: KinfitColors.isDark ? KinfitColors.ink : Colors.white,
                   fontSize: 17,
@@ -442,32 +461,35 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
             ],
           ),
         ),
-        Theme.of(context).platform == TargetPlatform.iOS
-            ? CupertinoButton(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                onPressed: () => _showModePicker(context),
-                child: KinfitIcon(
-                  Icons.more_horiz,
-                  color: KinfitColors.isDark ? KinfitColors.ink : Colors.white,
+        if (!widget.ncd)
+          Theme.of(context).platform == TargetPlatform.iOS
+              ? CupertinoButton(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  onPressed: () => _showModePicker(context),
+                  child: KinfitIcon(
+                    Icons.more_horiz,
+                    color: KinfitColors.isDark
+                        ? KinfitColors.ink
+                        : Colors.white,
+                  ),
+                )
+              : PopupMenuButton<UserMode>(
+                  tooltip: 'Change mode',
+                  iconColor: KinfitColors.isDark
+                      ? KinfitColors.ink
+                      : Colors.white,
+                  onSelected: (value) => unawaited(_selectMode(value)),
+                  itemBuilder: (_) => const [
+                    PopupMenuItem(
+                      value: UserMode.general,
+                      child: Text('General fitness'),
+                    ),
+                    PopupMenuItem(
+                      value: UserMode.supportive,
+                      child: Text('Supported movement'),
+                    ),
+                  ],
                 ),
-              )
-            : PopupMenuButton<UserMode>(
-                tooltip: 'Change mode',
-                iconColor: KinfitColors.isDark
-                    ? KinfitColors.ink
-                    : Colors.white,
-                onSelected: (value) => unawaited(_selectMode(value)),
-                itemBuilder: (_) => const [
-                  PopupMenuItem(
-                    value: UserMode.general,
-                    child: Text('General fitness'),
-                  ),
-                  PopupMenuItem(
-                    value: UserMode.supportive,
-                    child: Text('Supported movement'),
-                  ),
-                ],
-              ),
       ],
     ),
   );
@@ -684,7 +706,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
             ),
       if (_tab == 2)
         FutureBuilder<List<WorkoutRecord>>(
-          future: WorkoutHistory.read(),
+          future: WorkoutHistory.read(widget.accountUid),
           builder: (context, snapshot) {
             final records = snapshot.data ?? [];
             if (snapshot.connectionState == ConnectionState.waiting)

@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 
 import 'app_settings.dart';
 import '../features/dashboard/dashboard_screen.dart';
+import '../features/authentication/account_access.dart';
+import '../features/authentication/account_access_screen.dart';
 import '../features/authentication/auth_screen.dart';
 import '../features/exercises/exercise.dart';
 import '../features/exercises/exercise_detail_screen.dart';
@@ -14,40 +16,90 @@ import '../features/workout/workout_screen.dart';
 import 'theme.dart';
 import 'native_tab_navigation.dart';
 
+Exercise? _routeExercise(String? id) {
+  if (id == chairStandTestExercise.id) return chairStandTestExercise;
+  for (final exercise in exercises) {
+    if (exercise.id == id) return exercise;
+  }
+  return null;
+}
+
+String? _redirect(BuildContext context, GoRouterState route) {
+  final path = route.uri.path;
+  final authPage = path.startsWith('/auth/');
+  if (!accountAccess.authReady && !accountAccess.failed) {
+    return path == '/' ? null : '/';
+  }
+  if (accountAccess.failed) {
+    return path == '/access' ? null : '/access';
+  }
+  if (accountAccess.user == null) return authPage ? null : '/auth/login';
+  if (!accountAccess.canUseWorkouts) {
+    return path == '/access' ? null : '/access';
+  }
+  final ncd = accountAccess.state == AccountState.approved;
+  if (path == '/' || path == '/access' || authPage) {
+    return ncd || appSettings.onboardingComplete ? '/home' : '/onboarding';
+  }
+  if (ncd && (path == '/onboarding' || path == '/chair-stand-test')) {
+    return '/home';
+  }
+  if (path.startsWith('/exercise/') || path.startsWith('/workout/')) {
+    final exercise = _routeExercise(route.pathParameters['id']);
+    if (exercise == null ||
+        (ncd && !exercise.modes.contains(UserMode.ncd)) ||
+        (!ncd && exercise.modes.every((mode) => mode == UserMode.ncd))) {
+      return '/home';
+    }
+  }
+  return null;
+}
+
 final _router = GoRouter(
   initialLocation: '/',
+  refreshListenable: accountAccess,
+  redirect: _redirect,
   observers: [nativeTabRouteObserver],
   routes: [
     GoRoute(path: '/', builder: (context, state) => const StartGate()),
+    GoRoute(
+      path: '/access',
+      builder: (context, state) =>
+          AccountAccessScreen(key: ValueKey(accountAccess.user?.uid)),
+    ),
     GoRoute(
       path: '/onboarding',
       builder: (context, state) => const OnboardingScreen(),
     ),
     GoRoute(
       path: '/home',
-      builder: (context, state) => const DashboardScreen(),
+      builder: (context, state) => DashboardScreen(
+        key: ValueKey(accountAccess.user!.uid),
+        accountUid: accountAccess.user!.uid,
+        ncd: accountAccess.state == AccountState.approved,
+      ),
     ),
     GoRoute(
       path: '/exercise/:id',
       builder: (context, state) {
-        final exercise = exercises.firstWhere(
-          (item) => item.id == state.pathParameters['id'],
-        );
+        final exercise = _routeExercise(state.pathParameters['id'])!;
         return ExerciseDetailScreen(exercise: exercise);
       },
     ),
     GoRoute(
       path: '/workout/:id',
       builder: (context, state) {
-        final exercise = exercises.firstWhere(
-          (item) => item.id == state.pathParameters['id'],
+        final exercise = _routeExercise(state.pathParameters['id'])!;
+        return WorkoutScreen(
+          exercise: exercise,
+          accountUid: accountAccess.user!.uid,
         );
-        return WorkoutScreen(exercise: exercise);
       },
     ),
     GoRoute(
       path: '/check-in',
-      builder: (context, state) => const HealthCheckScreen(),
+      builder: (context, state) =>
+          HealthCheckScreen(accountUid: accountAccess.user!.uid),
     ),
     GoRoute(
       path: '/chair-stand-test',

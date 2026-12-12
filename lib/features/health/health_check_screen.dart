@@ -6,7 +6,8 @@ import '../../app/theme.dart';
 import '../../core/widgets/kinfit_widgets.dart';
 
 class HealthCheckScreen extends StatefulWidget {
-  const HealthCheckScreen({super.key});
+  const HealthCheckScreen({super.key, required this.accountUid});
+  final String accountUid;
   @override
   State<HealthCheckScreen> createState() => _HealthCheckScreenState();
 }
@@ -19,7 +20,7 @@ class _HealthCheckScreenState extends State<HealthCheckScreen> {
     final prefs = await SharedPreferences.getInstance();
     final day = DateTime.now().toIso8601String().substring(0, 10);
     await prefs.setString(
-      'kinfit.checkin.$day',
+      'kinfit.checkin.${widget.accountUid}.$day',
       'pain=${_pain.round()};condition=$_condition',
     );
     if (mounted) setState(() => _saved = true);

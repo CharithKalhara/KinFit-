@@ -69,7 +69,6 @@ class _AuthScreenState extends State<AuthScreen> {
                   'If this address has an account, reset instructions will be sent.',
             );
       }
-      if (widget.page != AuthPage.reset && mounted) context.go('/home');
     } on Object catch (error) {
       if (mounted)
         setState(

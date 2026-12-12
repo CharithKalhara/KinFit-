@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-enum UserMode { general, supportive }
+enum UserMode { general, supportive, ncd }
 
 class Exercise {
   const Exercise({
@@ -138,7 +138,39 @@ const exercises = <Exercise>[
       'Straighten one knee only as far as feels comfortable.',
       'Lower your foot with control and repeat on the other side.',
     ],
-    modes: [UserMode.general, UserMode.supportive],
+    modes: [UserMode.general, UserMode.supportive, UserMode.ncd],
     targetReps: 8,
+  ),
+  Exercise(
+    id: 'seated-hip-march',
+    name: 'Seated hip march',
+    description: 'Practice a gentle knee lift from a stable chair.',
+    focus: 'Hips / Mobility',
+    duration: '3 min',
+    icon: Icons.directions_walk,
+    iosSymbol: 'figure.seated.side',
+    instructions: [
+      'Sit upright in a stable chair with both feet flat.',
+      'Lift one knee a comfortable amount and lower it slowly.',
+      'Follow the range and number of repetitions your clinician recommends.',
+    ],
+    modes: [UserMode.ncd],
+    targetReps: 5,
+  ),
+  Exercise(
+    id: 'seated-elbow-bend',
+    name: 'Seated elbow bend',
+    description: 'Gently bend and straighten one elbow without weights.',
+    focus: 'Elbows / Mobility',
+    duration: '3 min',
+    icon: Icons.fitness_center,
+    iosSymbol: 'figure.seated.side',
+    instructions: [
+      'Sit in a stable chair with your arm relaxed beside you.',
+      'Keep your elbow near your side and bring your hand toward your shoulder.',
+      'Lower your hand slowly, using the range your clinician recommends.',
+    ],
+    modes: [UserMode.ncd],
+    targetReps: 5,
   ),
 ];

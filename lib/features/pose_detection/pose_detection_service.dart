@@ -31,8 +31,13 @@ class PoseDetectionService {
   int _lastFrameUs = 0;
   bool _disposed = false;
   bool _requireFullBody = true;
+  List<List<int>>? _jointTriples;
 
-  Future<void> initialize({bool requireFullBody = true}) async {
+  Future<void> initialize({
+    bool requireFullBody = true,
+    List<List<int>>? jointTriples,
+  }) async {
+    _jointTriples = jointTriples;
     _requireFullBody = requireFullBody;
     final modelData = await rootBundle.load(
       'assets/mediapipe/pose_landmarker_full.task',
@@ -112,6 +117,16 @@ class PoseDetectionService {
     double averageConfidence(List<int> indices) =>
         indices.map((i) => points[i].confidence).reduce((a, b) => a + b) /
         indices.length;
+
+    final jointTriples = _jointTriples;
+    if (jointTriples != null) {
+      final confidence = jointTriples
+          .where((side) => side.every(visible))
+          .map(averageConfidence)
+          .fold<double>(0, math.max);
+      _frames.add(PoseFrame(points, confidence));
+      return;
+    }
 
     if (_requireFullBody) {
       const required = [11, 12, 23, 24, 25, 26, 27, 28];

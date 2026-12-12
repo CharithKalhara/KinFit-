@@ -8,29 +8,8 @@ import '../../app/theme.dart';
 import '../../core/widgets/kinfit_widgets.dart';
 import '../exercises/exercise.dart';
 
-class StartGate extends StatefulWidget {
+class StartGate extends StatelessWidget {
   const StartGate({super.key});
-  @override
-  State<StartGate> createState() => _StartGateState();
-}
-
-class _StartGateState extends State<StartGate> {
-  @override
-  void initState() {
-    super.initState();
-    _route();
-  }
-
-  Future<void> _route() async {
-    await Future<void>.delayed(const Duration(milliseconds: 550));
-    final prefs = await SharedPreferences.getInstance();
-    if (!mounted) return;
-    context.go(
-      prefs.getBool('kinfit.onboarding.complete') == true
-          ? '/home'
-          : '/onboarding',
-    );
-  }
 
   @override
   Widget build(BuildContext context) => KinfitScaffold(
@@ -130,9 +109,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           );
     if (mode == null || !mounted) return;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('kinfit.onboarding.complete', true);
+
     await prefs.setString('kinfit.mode', mode.name);
     if (mode == UserMode.supportive) await appSettings.setLargeText(true);
+    await appSettings.completeOnboarding();
     if (mounted) context.go('/home');
   }
 

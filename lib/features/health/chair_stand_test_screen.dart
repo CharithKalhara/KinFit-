@@ -5,7 +5,7 @@ import '../../app/theme.dart';
 import '../../core/widgets/kinfit_widgets.dart';
 import '../exercises/exercise.dart';
 
-const _testExercise = Exercise(
+const chairStandTestExercise = Exercise(
   id: 'chair-stand-test',
   name: '30-second chair stand test',
   description: 'Count chair stands completed in 30 seconds.',
@@ -56,7 +56,7 @@ class ChairStandTestScreen extends StatelessWidget {
         const SizedBox(height: 23),
         const SectionTitle('Before you begin'),
         const SizedBox(height: 12),
-        ..._testExercise.instructions.asMap().entries.map(
+        ...chairStandTestExercise.instructions.asMap().entries.map(
           (item) => Padding(
             padding: const EdgeInsets.only(bottom: 13),
             child: Row(
