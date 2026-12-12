@@ -94,7 +94,9 @@ class _AuthScreenState extends State<AuthScreen> {
     final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
     if (isIOS && widget.page == AuthPage.login) return _iosLogin(context);
 
-    if (widget.page == AuthPage.register) return _signUp(context, isIOS);
+    if (widget.page == AuthPage.register) {
+      return isIOS ? _iosSignUp(context) : _signUp(context);
+    }
     final isLogin = widget.page == AuthPage.login;
     final text = Theme.of(context).textTheme;
     return KinfitScaffold(
@@ -170,7 +172,7 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
-  Widget _signUp(BuildContext context, bool isIOS) {
+  Widget _signUp(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -190,25 +192,14 @@ class _AuthScreenState extends State<AuthScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (isIOS)
-                          CupertinoButton(
-                            padding: EdgeInsets.zero,
-                            onPressed: _loading ? null : () => context.go('/'),
-                            child: const KinfitIcon(
-                              Icons.arrow_back_ios_new_rounded,
-                              color: Colors.white,
-                              semanticLabel: 'Back to experience selection',
-                            ),
-                          )
-                        else
-                          IconButton(
-                            tooltip: 'Back to experience selection',
-                            onPressed: _loading ? null : () => context.go('/'),
-                            icon: const Icon(
-                              Icons.arrow_back,
-                              color: Colors.white,
-                            ),
+                        IconButton(
+                          tooltip: 'Back to experience selection',
+                          onPressed: _loading ? null : () => context.go('/'),
+                          icon: const Icon(
+                            Icons.arrow_back,
+                            color: Colors.white,
                           ),
+                        ),
                         const SizedBox(height: 12),
                         const KinfitLogoMark(size: 42),
                         const SizedBox(height: 10),
@@ -252,67 +243,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           padding: const EdgeInsets.fromLTRB(24, 26, 24, 24),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              if (widget.ncdTrack) ...[
-                                _messageBox(
-                                  'After creating your account, submit your approval letter and current prescription for review.',
-                                  isError: false,
-                                ),
-                                const SizedBox(height: 18),
-                              ],
-                              _formField(
-                                context,
-                                controller: _name,
-                                label: 'Full name',
-                                symbol: 'person',
-                                autofillHints: const [AutofillHints.name],
-                                validator: (value) =>
-                                    (value?.trim().length ?? 0) < 2
-                                    ? 'Enter your name'
-                                    : null,
-                              ),
-                              const SizedBox(height: 14),
-                              _formField(
-                                context,
-                                controller: _email,
-                                label: 'Email address',
-                                symbol: 'envelope',
-                                keyboardType: TextInputType.emailAddress,
-                                autofillHints: const [AutofillHints.email],
-                                validator: _emailValidator,
-                              ),
-                              const SizedBox(height: 14),
-                              _passwordField(context),
-                              const SizedBox(height: 14),
-                              _formField(
-                                context,
-                                controller: _confirm,
-                                label: 'Confirm password',
-                                symbol: 'lock',
-                                obscureText: _obscure,
-                                last: true,
-                                validator: (value) => value != _password.text
-                                    ? 'Passwords do not match'
-                                    : null,
-                              ),
-                              ..._formMessages(),
-                              const SizedBox(height: 20),
-                              PrimaryButton(
-                                label: _loading
-                                    ? 'Creating account…'
-                                    : 'Create account',
-                                onPressed: _loading ? null : _submit,
-                              ),
-                              const SizedBox(height: 10),
-                              Center(
-                                child: KinfitTextButton(
-                                  onPressed: _loading
-                                      ? null
-                                      : () => context.go('/auth/login'),
-                                  label: 'Already have an account? Sign in',
-                                ),
-                              ),
-                            ],
+                            children: _signUpFields(context),
                           ),
                         ),
                       ),
@@ -325,6 +256,228 @@ class _AuthScreenState extends State<AuthScreen> {
         ),
       ),
     );
+  }
+
+  Widget _iosSignUp(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: CupertinoPageScaffold(
+        backgroundColor: KinfitColors.surface,
+        child: DefaultTextStyle(
+          style: text.bodyMedium!,
+          child: Column(
+            children: [
+              ColoredBox(
+                color: _loginHeaderColor,
+                child: SizedBox(
+                  width: double.infinity,
+                  height: MediaQuery.paddingOf(context).top,
+                ),
+              ),
+              Expanded(
+                child: SafeArea(
+                  top: false,
+                  child: AutofillGroup(
+                    child: Form(
+                      key: _formKey,
+                      child: SingleChildScrollView(
+                        // This has zero scroll extent when the form fits.
+                        // Keep the fields reachable when the keyboard or large
+                        // accessibility text reduces the available space.
+                        physics: const ClampingScrollPhysics(),
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            ColoredBox(
+                              color: _loginHeaderColor,
+                              child: Center(
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxWidth: 480,
+                                  ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      18,
+                                      0,
+                                      22,
+                                      18,
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            CupertinoButton(
+                                              padding: EdgeInsets.zero,
+                                              onPressed: _loading
+                                                  ? null
+                                                  : () => context.go('/'),
+                                              child: const KinfitIcon(
+                                                Icons
+                                                    .arrow_back_ios_new_rounded,
+                                                color: Colors.white,
+                                                size: 19,
+                                                semanticLabel:
+                                                    'Back to experience selection',
+                                              ),
+                                            ),
+                                            const KinfitLogoMark(size: 28),
+                                            const SizedBox(width: 8),
+                                            Expanded(
+                                              child: Text(
+                                                'KinFit',
+                                                style: text.titleLarge
+                                                    ?.copyWith(
+                                                      color: Colors.white,
+                                                    ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Semantics(
+                                          header: true,
+                                          child: Text(
+                                            'Create your account',
+                                            style: text.headlineSmall?.copyWith(
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          widget.ncdTrack
+                                              ? 'NCD / arthritis support'
+                                              : 'General fitness',
+                                          style: text.bodyMedium?.copyWith(
+                                            color: const Color(0xFFD1E8DD),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            ColoredBox(
+                              color: _loginHeaderColor,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: KinfitColors.surface,
+                                  borderRadius: const BorderRadius.vertical(
+                                    top: Radius.circular(26),
+                                  ),
+                                ),
+                                child: Center(
+                                  child: ConstrainedBox(
+                                    constraints: const BoxConstraints(
+                                      maxWidth: 480,
+                                    ),
+                                    child: Padding(
+                                      padding: const EdgeInsets.fromLTRB(
+                                        22,
+                                        17,
+                                        22,
+                                        8,
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: _signUpFields(
+                                          context,
+                                          compact: true,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _signUpFields(BuildContext context, {bool compact = false}) {
+    final gap = SizedBox(height: compact ? 8 : 14);
+    return [
+      if (widget.ncdTrack) ...[
+        if (compact)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 2),
+            child: Text(
+              'After sign-up, submit your approval letter and prescription for review.',
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          )
+        else
+          _messageBox(
+            'After creating your account, submit your approval letter and current prescription for review.',
+            isError: false,
+          ),
+        SizedBox(height: compact ? 10 : 18),
+      ],
+      _formField(
+        context,
+        controller: _name,
+        label: 'Full name',
+        symbol: 'person',
+        autofillHints: const [AutofillHints.name],
+        validator: (value) =>
+            (value?.trim().length ?? 0) < 2 ? 'Enter your name' : null,
+      ),
+      gap,
+      _formField(
+        context,
+        controller: _email,
+        label: 'Email address',
+        symbol: 'envelope',
+        keyboardType: TextInputType.emailAddress,
+        autofillHints: const [AutofillHints.email],
+        validator: _emailValidator,
+      ),
+      gap,
+      _passwordField(context),
+      gap,
+      _formField(
+        context,
+        controller: _confirm,
+        label: 'Confirm password',
+        symbol: 'lock',
+        obscureText: _obscure,
+        last: true,
+        validator: (value) =>
+            value != _password.text ? 'Passwords do not match' : null,
+      ),
+      ..._formMessages(),
+      SizedBox(height: compact ? 14 : 20),
+      PrimaryButton(
+        label: _loading ? 'Creating account…' : 'Create account',
+        onPressed: _loading ? null : _submit,
+      ),
+      if (!compact) const SizedBox(height: 10),
+      Center(
+        child: KinfitTextButton(
+          onPressed: _loading ? null : () => context.go('/auth/login'),
+          label: compact
+              ? 'Already registered? Sign in'
+              : 'Already have an account? Sign in',
+        ),
+      ),
+    ];
   }
 
   List<Widget> _formMessages() => [
@@ -374,17 +527,24 @@ class _AuthScreenState extends State<AuthScreen> {
     final action = last ? TextInputAction.done : TextInputAction.next;
     void toggle() => setState(() => _obscure = !_obscure);
     if (Theme.of(context).platform == TargetPlatform.iOS) {
+      final compact = widget.page == AuthPage.register;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Text(label, style: Theme.of(context).textTheme.titleMedium),
+            padding: EdgeInsets.only(bottom: compact ? 3 : 6),
+            child: Text(
+              label,
+              style: compact
+                  ? Theme.of(context).textTheme.labelLarge
+                  : Theme.of(context).textTheme.titleMedium,
+            ),
           ),
           _iosField(
             controller: controller,
             label: label,
             symbol: symbol,
+            compact: compact,
             validator: validator,
             keyboardType: keyboardType,
             textCapitalization: capitalization,
@@ -641,12 +801,14 @@ class _AuthScreenState extends State<AuthScreen> {
     Iterable<String>? autofillHints,
     bool obscureText = false,
     bool showVisibilityButton = false,
+    bool compact = false,
     VoidCallback? onToggleVisibility,
     ValueChanged<String>? onFieldSubmitted,
   }) => Container(
+    constraints: compact ? const BoxConstraints(minHeight: 44) : null,
     decoration: BoxDecoration(
-      color: KinfitColors.surface,
-      border: Border.all(color: KinfitColors.line),
+      color: compact ? KinfitColors.softSurface : KinfitColors.surface,
+      border: compact ? null : Border.all(color: KinfitColors.line),
       borderRadius: BorderRadius.circular(14),
     ),
     child: Row(
@@ -654,12 +816,24 @@ class _AuthScreenState extends State<AuthScreen> {
         Expanded(
           child: CupertinoTextFormFieldRow(
             controller: controller,
-            placeholder: label,
+            placeholder: compact
+                ? switch (symbol) {
+                    'person' => 'First and last name',
+                    'envelope' => 'name@example.com',
+                    _ =>
+                      controller == _confirm
+                          ? 'Re-enter password'
+                          : 'At least 8 characters',
+                  }
+                : label,
             prefix: Padding(
               padding: const EdgeInsets.only(right: 9),
               child: KinfitIcon(_fieldIcon(symbol)),
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            padding: EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: compact ? 10 : 14,
+            ),
             decoration: const BoxDecoration(),
             style: TextStyle(color: KinfitColors.ink, fontSize: 16),
             placeholderStyle: TextStyle(color: KinfitColors.muted),
