@@ -315,55 +315,52 @@ class _AccountAccessScreenState extends State<AccountAccessScreen> {
     required String action,
     required VoidCallback? onTap,
     bool primary = false,
-  }) => Material(
-    color: primary ? KinfitColors.softSurface : KinfitColors.surface,
+  }) => KinfitTap(
+    onTap: onTap,
     borderRadius: BorderRadius.circular(20),
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        padding: const EdgeInsets.all(17),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: primary
-                ? KinfitColors.green.withValues(alpha: .22)
-                : KinfitColors.line,
+    child: Container(
+      padding: const EdgeInsets.all(17),
+      decoration: BoxDecoration(
+        color: primary ? KinfitColors.softSurface : KinfitColors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: primary
+              ? KinfitColors.green.withValues(alpha: .22)
+              : KinfitColors.line,
+        ),
+      ),
+      child: Row(
+        children: [
+          _iconTile(icon),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: 4),
+                Text(
+                  description,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  action,
+                  style: TextStyle(
+                    color: KinfitColors.green,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-        child: Row(
-          children: [
-            _iconTile(icon),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: Theme.of(context).textTheme.titleMedium),
-                  const SizedBox(height: 4),
-                  Text(
-                    description,
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    action,
-                    style: TextStyle(
-                      color: KinfitColors.green,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            const KinfitIcon(
-              Icons.arrow_forward_ios_rounded,
-              color: KinfitColors.green,
-              size: 16,
-            ),
-          ],
-        ),
+          const SizedBox(width: 8),
+          const KinfitIcon(
+            Icons.arrow_forward_ios_rounded,
+            color: KinfitColors.green,
+            size: 16,
+          ),
+        ],
       ),
     ),
   );
@@ -466,55 +463,52 @@ class _AccountAccessScreenState extends State<AccountAccessScreen> {
 
   Widget _document(String document, String label, String hint) {
     final file = _files[document];
-    return Material(
-      color: KinfitColors.surface,
+    return KinfitTap(
+      onTap: _busy ? null : () => _pick(document),
       borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        onTap: _busy ? null : () => _pick(document),
-        borderRadius: BorderRadius.circular(18),
-        child: Container(
-          padding: const EdgeInsets.all(15),
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: file == null
-                  ? KinfitColors.line
-                  : KinfitColors.green.withValues(alpha: .45),
+      child: Container(
+        padding: const EdgeInsets.all(15),
+        decoration: BoxDecoration(
+          color: KinfitColors.surface,
+          border: Border.all(
+            color: file == null
+                ? KinfitColors.line
+                : KinfitColors.green.withValues(alpha: .45),
+          ),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Row(
+          children: [
+            _iconTile(
+              file == null
+                  ? Icons.description_outlined
+                  : Icons.task_alt_rounded,
             ),
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: Row(
-            children: [
-              _iconTile(
-                file == null
-                    ? Icons.description_outlined
-                    : Icons.task_alt_rounded,
+            const SizedBox(width: 13),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label, style: Theme.of(context).textTheme.titleMedium),
+                  const SizedBox(height: 3),
+                  Text(
+                    file?.name ?? hint,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ],
               ),
-              const SizedBox(width: 13),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(label, style: Theme.of(context).textTheme.titleMedium),
-                    const SizedBox(height: 3),
-                    Text(
-                      file?.name ?? hint,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                  ],
-                ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              file == null ? 'Choose' : 'Change',
+              style: TextStyle(
+                color: KinfitColors.green,
+                fontWeight: FontWeight.w700,
               ),
-              const SizedBox(width: 8),
-              Text(
-                file == null ? 'Choose' : 'Change',
-                style: TextStyle(
-                  color: KinfitColors.green,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

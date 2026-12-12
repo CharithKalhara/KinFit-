@@ -11,6 +11,7 @@ import '../../app/native_tab_navigation.dart';
 import '../../app/theme.dart';
 import '../../core/widgets/kinfit_widgets.dart';
 import '../exercises/exercise.dart';
+import '../exercises/workout_number.dart';
 import '../workout/workout_history.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -641,20 +642,11 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
         ),
         child: Row(
           children: [
-            Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                color: KinfitColors.softSurface,
-                borderRadius: BorderRadius.circular(15),
-              ),
-              child: KinfitIcon(
-                exercise.icon,
-                color: KinfitColors.green,
-                size: 31,
-                iosSymbol: exercise.iosSymbol,
-                semanticLabel: exercise.name,
-              ),
+            WorkoutNumber(
+              number: exercises.indexOf(exercise) + 1,
+              exerciseId: exercise.id,
+              size: 52,
+              semanticLabel: exercise.name,
             ),
             const SizedBox(width: 13),
             Expanded(
@@ -731,8 +723,9 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
           future: _workoutHistory,
           builder: (context, snapshot) {
             final records = snapshot.data ?? [];
-            if (snapshot.connectionState == ConnectionState.waiting)
+            if (snapshot.connectionState == ConnectionState.waiting) {
               return const Center(child: KinfitProgressIndicator());
+            }
             if (records.isEmpty) {
               return Container(
                 padding: const EdgeInsets.all(20),

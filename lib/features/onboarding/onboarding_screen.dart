@@ -14,7 +14,7 @@ class StartGate extends StatelessWidget {
 
   Widget _choice(
     BuildContext context, {
-    required IconData icon,
+    required String illustration,
     required String title,
     required String description,
     required String track,
@@ -30,14 +30,14 @@ class StartGate extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              color: KinfitColors.softSurface,
-              borderRadius: BorderRadius.circular(16),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: Image.asset(
+              illustration,
+              width: 52,
+              height: 52,
+              fit: BoxFit.cover,
             ),
-            child: KinfitIcon(icon, color: KinfitColors.green, size: 27),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -107,7 +107,7 @@ class StartGate extends StatelessWidget {
                   const SizedBox(height: 16),
                   _choice(
                     context,
-                    icon: Icons.fitness_center_rounded,
+                    illustration: 'assets/onboarding/movement.png',
                     title: 'General fitness',
                     description: 'Everyday workouts and movement tracking.',
                     track: 'general',
@@ -115,7 +115,7 @@ class StartGate extends StatelessWidget {
                   const SizedBox(height: 12),
                   _choice(
                     context,
-                    icon: Icons.accessibility_new_rounded,
+                    illustration: 'assets/onboarding/pose-coaching.png',
                     title: 'NCD / arthritis support',
                     description:
                         'Apply for gentle exercises. Access opens after an administrator reviews your documents.',
@@ -176,6 +176,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       'Camera frames and pose landmarks stay on your device. MediaPipe sends Google task, app/device version, and performance metrics; no frames or pose data are sent. KinFit is not medical advice.',
     ),
   ];
+  static const _illustrations = [
+    'assets/onboarding/movement.png',
+    'assets/onboarding/pose-coaching.png',
+    'assets/onboarding/privacy.png',
+  ];
+  bool get _isIOS => Theme.of(context).platform == TargetPlatform.iOS;
   @override
   void dispose() {
     _pages.dispose();
@@ -240,7 +246,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                 ),
                 const Spacer(),
-                KinfitTextButton(onPressed: _chooseMode, label: 'Skip'),
+                if (_isIOS)
+                  CupertinoButton(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    onPressed: _chooseMode,
+                    child: const Text('Skip'),
+                  )
+                else
+                  KinfitTextButton(onPressed: _chooseMode, label: 'Skip'),
               ],
             ),
             Expanded(
@@ -254,31 +267,58 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Container(
-                        width: 210,
-                        height: 210,
+                        width: 232,
+                        height: 232,
                         decoration: BoxDecoration(
-                          color: KinfitColors.softSurface,
-                          borderRadius: BorderRadius.circular(60),
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [KinfitColors.softSurface, KinfitColors.surface],
+                          ),
+                          borderRadius: BorderRadius.circular(_isIOS ? 36 : 60),
+                          border: Border.all(color: KinfitColors.line),
+                          boxShadow: [
+                            BoxShadow(
+                              color: KinfitColors.green.withValues(alpha: .08),
+                              blurRadius: 28,
+                              offset: const Offset(0, 12),
+                            ),
+                          ],
                         ),
-                        child: index == 0
-                            ? const KinfitLogoMark(size: 96, cornerRadius: 20)
-                            : KinfitIcon(
-                                item.$1,
-                                size: 94,
-                                color: KinfitColors.green,
-                              ),
+                        clipBehavior: Clip.antiAlias,
+                        child: Image.asset(
+                          _illustrations[index],
+                          width: 232,
+                          height: 232,
+                          fit: BoxFit.cover,
+                        ),
                       ),
-                      const SizedBox(height: 36),
+                      const SizedBox(height: 32),
+                      Text(
+                        'A BETTER WAY TO MOVE',
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: KinfitColors.green,
+                          letterSpacing: 1.5,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
                       Text(
                         item.$2,
                         textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.headlineMedium,
+                        style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                          fontSize: _isIOS ? 32 : null,
+                          height: 1.12,
+                        ),
                       ),
-                      const SizedBox(height: 13),
+                      const SizedBox(height: 14),
                       Text(
                         item.$3,
                         textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.bodyLarge,
+                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                          color: KinfitColors.muted,
+                          height: 1.55,
+                        ),
                       ),
                     ],
                   );
@@ -304,12 +344,26 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
             ),
             const SizedBox(height: 20),
-            PrimaryButton(
-              label: _page == _items.length - 1
-                  ? 'Choose your experience'
-                  : 'Continue',
-              onPressed: _next,
-            ),
+            if (_isIOS)
+              SizedBox(
+                width: double.infinity,
+                child: CupertinoButton.filled(
+                  borderRadius: BorderRadius.circular(16),
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  onPressed: _next,
+                  child: Text(
+                    _page == _items.length - 1 ? 'Choose your experience' : 'Continue',
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+              )
+            else
+              PrimaryButton(
+                label: _page == _items.length - 1
+                    ? 'Choose your experience'
+                    : 'Continue',
+                onPressed: _next,
+              ),
           ],
         ),
       ),

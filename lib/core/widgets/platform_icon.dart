@@ -26,6 +26,7 @@ class KinfitIcon extends StatelessWidget {
   static final Map<int, String> _iosSymbols = {
     Icons.accessibility_new.codePoint: 'figure.stand',
     Icons.accessibility_new_rounded.codePoint: 'figure.stand',
+    Icons.arrow_back_ios_new_rounded.codePoint: 'chevron.left',
     Icons.arrow_forward.codePoint: 'arrow.right',
     Icons.arrow_forward_ios_rounded.codePoint: 'chevron.right',
     Icons.arrow_forward_rounded.codePoint: 'arrow.right',
@@ -39,20 +40,29 @@ class KinfitIcon extends StatelessWidget {
     Icons.check_circle_outline.codePoint: 'checkmark.circle',
     Icons.check_circle_outline_rounded.codePoint: 'checkmark.circle',
     Icons.chevron_right.codePoint: 'chevron.right',
+    Icons.chevron_right_rounded.codePoint: 'chevron.right',
     Icons.circle.codePoint: 'circle.fill',
     Icons.close_rounded.codePoint: 'xmark',
+    Icons.cloud_off_outlined.codePoint: 'icloud.slash',
+    Icons.dark_mode_outlined.codePoint: 'moon.fill',
+    Icons.description_outlined.codePoint: 'doc.text',
     Icons.directions_walk.codePoint: 'figure.walk',
+    Icons.directions_run_rounded.codePoint: 'figure.run',
     Icons.favorite_outline.codePoint: 'heart',
     Icons.favorite_outline_rounded.codePoint: 'heart',
     Icons.fitness_center.codePoint: 'dumbbell',
+    Icons.fitness_center_rounded.codePoint: 'dumbbell',
     Icons.grid_view_rounded.codePoint: 'square.grid.2x2',
     Icons.house.codePoint: 'house',
+    Icons.hourglass_top_rounded.codePoint: 'hourglass',
     Icons.info_outline.codePoint: 'info.circle',
+    Icons.info_outline_rounded.codePoint: 'info.circle',
     Icons.insights_rounded.codePoint: 'chart.bar',
     Icons.lock_outline.codePoint: 'lock',
     Icons.lock_outline_rounded.codePoint: 'lock',
     Icons.login_rounded.codePoint: 'rectangle.portrait.and.arrow.right',
     Icons.logout_rounded.codePoint: 'rectangle.portrait.and.arrow.right',
+    Icons.local_fire_department_outlined.codePoint: 'flame',
     Icons.mail_outline.codePoint: 'envelope',
     Icons.more_horiz.codePoint: 'ellipsis',
     Icons.pause_rounded.codePoint: 'pause.fill',
@@ -62,13 +72,17 @@ class KinfitIcon extends StatelessWidget {
     Icons.play_arrow_rounded.codePoint: 'play.fill',
     Icons.radio_button_checked.codePoint: 'largecircle.fill.circle',
     Icons.radio_button_unchecked.codePoint: 'circle',
+    Icons.repeat_rounded.codePoint: 'repeat',
     Icons.schedule.codePoint: 'clock',
+    Icons.schedule_rounded.codePoint: 'clock',
     Icons.shield_outlined.codePoint: 'shield',
     Icons.sports_gymnastics_rounded.codePoint:
         'figure.strengthtraining.traditional',
     Icons.stop_rounded.codePoint: 'stop.fill',
+    Icons.task_alt_rounded.codePoint: 'checkmark.circle.fill',
     Icons.text_fields.codePoint: 'textformat.size',
     Icons.timer_outlined.codePoint: 'timer',
+    Icons.verified_user_outlined.codePoint: 'checkmark.shield',
     Icons.visibility_off_outlined.codePoint: 'eye.slash',
     Icons.visibility_outlined.codePoint: 'eye',
     Icons.volume_up_outlined.codePoint: 'speaker.wave.2',
@@ -111,7 +125,12 @@ class KinfitIcon extends StatelessWidget {
 
     if (isIOS) {
       final symbol = iosSymbol ?? _iosSymbols[icon.codePoint];
-      if (symbol != null) {
+      if (symbol == null) {
+        return Semantics(
+          label: semanticLabel,
+          child: SizedBox(width: size ?? 24, height: size ?? 24),
+        );
+      } else {
         final resolvedColor =
             color ?? iconTheme.color ?? CupertinoTheme.of(context).primaryColor;
         final symbolSize = size ?? iconTheme.size ?? 24;

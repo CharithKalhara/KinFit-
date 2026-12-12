@@ -1,4 +1,6 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
@@ -37,13 +39,17 @@ class _AuthScreenState extends State<AuthScreen> {
   String? _emailValidator(String? value) {
     final email = value?.trim() ?? '';
     if (email.isEmpty) return 'Enter your email address';
-    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email))
+    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)) {
       return 'Enter a valid email address';
+    }
     return null;
   }
 
+  String? _passwordValidator(String? value) =>
+      (value?.length ?? 0) < 8 ? 'Use at least 8 characters' : null;
+
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (_loading || !_formKey.currentState!.validate()) return;
     setState(() {
       _loading = true;
       _error = null;
@@ -65,17 +71,19 @@ class _AuthScreenState extends State<AuthScreen> {
           );
         case AuthPage.reset:
           await _auth.requestPasswordReset(_email.text.trim());
-          if (mounted)
+          if (mounted) {
             setState(
               () => _success =
                   'If this address has an account, reset instructions will be sent.',
             );
+          }
       }
     } on Object catch (error) {
-      if (mounted)
+      if (mounted) {
         setState(
           () => _error = error.toString().replaceFirst('Exception: ', ''),
         );
+      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -83,6 +91,9 @@ class _AuthScreenState extends State<AuthScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
+    if (isIOS && widget.page == AuthPage.login) return _iosLogin(context);
+
     final heading = switch (widget.page) {
       AuthPage.login => 'Welcome back',
       AuthPage.register => 'Create your account',
@@ -96,7 +107,6 @@ class _AuthScreenState extends State<AuthScreen> {
             : 'Create your account for everyday movement coaching.',
       AuthPage.reset => 'We’ll send a reset link if an account exists.',
     };
-    final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
     return KinfitScaffold(
       body: SafeArea(
         child: AutofillGroup(
@@ -134,14 +144,24 @@ class _AuthScreenState extends State<AuthScreen> {
                         ),
                         const Spacer(),
                         if (widget.page != AuthPage.login)
-                          IconButton(
-                            tooltip: 'Back to sign in',
-                            onPressed: () => context.go('/auth/login'),
-                            icon: const KinfitIcon(
-                              Icons.arrow_back_ios_new_rounded,
-                              color: KinfitColors.green,
+                          if (isIOS)
+                            CupertinoButton(
+                              padding: const EdgeInsets.all(8),
+                              onPressed: () => context.go('/auth/login'),
+                              child: const KinfitIcon(
+                                Icons.arrow_back_ios_new_rounded,
+                                color: KinfitColors.green,
+                              ),
+                            )
+                          else
+                            IconButton(
+                              tooltip: 'Back to sign in',
+                              onPressed: () => context.go('/auth/login'),
+                              icon: const KinfitIcon(
+                                Icons.arrow_back_ios_new_rounded,
+                                color: KinfitColors.green,
+                              ),
                             ),
-                          ),
                       ],
                     ),
                     const SizedBox(height: 34),
@@ -200,76 +220,129 @@ class _AuthScreenState extends State<AuthScreen> {
                     ),
                     const SizedBox(height: 25),
                     if (widget.page == AuthPage.register) ...[
-                      TextFormField(
-                        controller: _name,
-                        textCapitalization: TextCapitalization.words,
-                        textInputAction: TextInputAction.next,
-                        decoration: const InputDecoration(
-                          labelText: 'Name',
-                          prefixIcon: KinfitIcon(Icons.person_outline),
+                      if (isIOS)
+                        _iosField(
+                          controller: _name,
+                          label: 'Name',
+                          symbol: 'person',
+                          textInputAction: TextInputAction.next,
+                          textCapitalization: TextCapitalization.words,
+                          validator: (value) => (value?.trim().length ?? 0) < 2
+                              ? 'Enter your name'
+                              : null,
+                        )
+                      else
+                        TextFormField(
+                          controller: _name,
+                          textCapitalization: TextCapitalization.words,
+                          textInputAction: TextInputAction.next,
+                          decoration: const InputDecoration(
+                            labelText: 'Name',
+                            prefixIcon: KinfitIcon(Icons.person_outline),
+                          ),
+                          validator: (value) => (value?.trim().length ?? 0) < 2
+                              ? 'Enter your name'
+                              : null,
                         ),
-                        validator: (value) => (value?.trim().length ?? 0) < 2
-                            ? 'Enter your name'
-                            : null,
-                      ),
                       const SizedBox(height: 13),
                     ],
-                    TextFormField(
-                      controller: _email,
-                      keyboardType: TextInputType.emailAddress,
-                      autofillHints: const [AutofillHints.email],
-                      textInputAction: widget.page == AuthPage.reset
-                          ? TextInputAction.done
-                          : TextInputAction.next,
-                      decoration: const InputDecoration(
-                        labelText: 'Email address',
-                        prefixIcon: KinfitIcon(Icons.mail_outline),
+                    if (isIOS)
+                      _iosField(
+                        controller: _email,
+                        label: 'Email address',
+                        symbol: 'envelope',
+                        keyboardType: TextInputType.emailAddress,
+                        autofillHints: const [AutofillHints.email],
+                        textInputAction: widget.page == AuthPage.reset
+                            ? TextInputAction.done
+                            : TextInputAction.next,
+                        validator: _emailValidator,
+                      )
+                    else
+                      TextFormField(
+                        controller: _email,
+                        keyboardType: TextInputType.emailAddress,
+                        autofillHints: const [AutofillHints.email],
+                        textInputAction: widget.page == AuthPage.reset
+                            ? TextInputAction.done
+                            : TextInputAction.next,
+                        decoration: const InputDecoration(
+                          labelText: 'Email address',
+                          prefixIcon: KinfitIcon(Icons.mail_outline),
+                        ),
+                        validator: _emailValidator,
                       ),
-                      validator: _emailValidator,
-                    ),
                     if (widget.page != AuthPage.reset) ...[
                       const SizedBox(height: 13),
-                      TextFormField(
-                        controller: _password,
-                        obscureText: _obscure,
-                        textInputAction: widget.page == AuthPage.register
-                            ? TextInputAction.next
-                            : TextInputAction.done,
-                        autofillHints: widget.page == AuthPage.login
-                            ? const [AutofillHints.password]
-                            : const [AutofillHints.newPassword],
-                        decoration: InputDecoration(
-                          labelText: 'Password',
-                          prefixIcon: const KinfitIcon(Icons.lock_outline),
-                          suffixIcon: IconButton(
-                            onPressed: () =>
-                                setState(() => _obscure = !_obscure),
-                            icon: KinfitIcon(
-                              _obscure
-                                  ? Icons.visibility_outlined
-                                  : Icons.visibility_off_outlined,
+                      if (isIOS)
+                        _iosField(
+                          controller: _password,
+                          label: 'Password',
+                          symbol: 'lock',
+                          obscureText: _obscure,
+                          showVisibilityButton: true,
+                          onToggleVisibility: () =>
+                              setState(() => _obscure = !_obscure),
+                          textInputAction: widget.page == AuthPage.register
+                              ? TextInputAction.next
+                              : TextInputAction.done,
+                          autofillHints: widget.page == AuthPage.login
+                              ? const [AutofillHints.password]
+                              : const [AutofillHints.newPassword],
+                          validator: _passwordValidator,
+                        )
+                      else
+                        TextFormField(
+                          controller: _password,
+                          obscureText: _obscure,
+                          textInputAction: widget.page == AuthPage.register
+                              ? TextInputAction.next
+                              : TextInputAction.done,
+                          autofillHints: widget.page == AuthPage.login
+                              ? const [AutofillHints.password]
+                              : const [AutofillHints.newPassword],
+                          decoration: InputDecoration(
+                            labelText: 'Password',
+                            prefixIcon: const KinfitIcon(Icons.lock_outline),
+                            suffixIcon: IconButton(
+                              onPressed: () =>
+                                  setState(() => _obscure = !_obscure),
+                              icon: KinfitIcon(
+                                _obscure
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                              ),
                             ),
                           ),
+                          validator: _passwordValidator,
                         ),
-                        validator: (value) => (value?.length ?? 0) < 8
-                            ? 'Use at least 8 characters'
-                            : null,
-                      ),
                     ],
                     if (widget.page == AuthPage.register) ...[
                       const SizedBox(height: 13),
-                      TextFormField(
-                        controller: _confirm,
-                        obscureText: _obscure,
-                        textInputAction: TextInputAction.done,
-                        decoration: const InputDecoration(
-                          labelText: 'Confirm password',
-                          prefixIcon: KinfitIcon(Icons.lock_outline),
+                      if (isIOS)
+                        _iosField(
+                          controller: _confirm,
+                          label: 'Confirm password',
+                          symbol: 'lock',
+                          obscureText: _obscure,
+                          textInputAction: TextInputAction.done,
+                          validator: (value) => value != _password.text
+                              ? 'Passwords do not match'
+                              : null,
+                        )
+                      else
+                        TextFormField(
+                          controller: _confirm,
+                          obscureText: _obscure,
+                          textInputAction: TextInputAction.done,
+                          decoration: const InputDecoration(
+                            labelText: 'Confirm password',
+                            prefixIcon: KinfitIcon(Icons.lock_outline),
+                          ),
+                          validator: (value) => value != _password.text
+                              ? 'Passwords do not match'
+                              : null,
                         ),
-                        validator: (value) => value != _password.text
-                            ? 'Passwords do not match'
-                            : null,
-                      ),
                     ],
                     if (_error != null) ...[
                       const SizedBox(height: 15),
@@ -333,6 +406,269 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
+  static const _loginHeaderColor = Color(0xFF123D32);
+
+  Widget _iosLogin(BuildContext context) =>
+      AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light,
+        child: CupertinoPageScaffold(
+          backgroundColor: KinfitColors.surface,
+          child: DefaultTextStyle(
+            style: Theme.of(context).textTheme.bodyMedium!,
+            child: Column(
+              children: [
+                ColoredBox(
+                  color: _loginHeaderColor,
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: MediaQuery.paddingOf(context).top,
+                  ),
+                ),
+                Expanded(
+                  child: SafeArea(
+                    top: false,
+                    child: AutofillGroup(
+                      child: Form(
+                        key: _formKey,
+                        child: ListView(
+                          padding: EdgeInsets.zero,
+                          keyboardDismissBehavior:
+                              ScrollViewKeyboardDismissBehavior.onDrag,
+                          children: [
+                            _iosLoginHeader(context),
+                            _iosLoginPanel(context),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+  Widget _iosLoginHeader(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return ColoredBox(
+      color: _loginHeaderColor,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 4, 24, 30),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: CupertinoButton(
+                    padding: EdgeInsets.zero,
+                    onPressed: _loading ? null : () => context.go('/'),
+                    child: const KinfitIcon(
+                      Icons.arrow_back_ios_new_rounded,
+                      color: CupertinoColors.white,
+                      size: 20,
+                      semanticLabel: 'Back to account options',
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Center(child: KinfitLogoMark(size: 48, cornerRadius: 14)),
+                const SizedBox(height: 12),
+                Text(
+                  'KinFit',
+                  textAlign: TextAlign.center,
+                  style: textTheme.headlineMedium?.copyWith(
+                    color: CupertinoColors.white,
+                    fontSize: 36,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Your in-room movement coach',
+                  textAlign: TextAlign.center,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: const Color(0xFFD1E8DD),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _iosLoginPanel(BuildContext context) {
+    final linkColor = KinfitColors.isDark
+        ? const Color(0xFF82D3AF)
+        : KinfitColors.green;
+    return ColoredBox(
+      color: _loginHeaderColor,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: KinfitColors.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
+        ),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 26, 24, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      'Sign in',
+                      style: Theme.of(context).textTheme.headlineSmall,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  _iosField(
+                    controller: _email,
+                    label: 'Email address',
+                    symbol: 'envelope',
+                    keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.next,
+                    autofillHints: const [
+                      AutofillHints.username,
+                      AutofillHints.email,
+                    ],
+                    validator: _emailValidator,
+                  ),
+                  const SizedBox(height: 12),
+                  _iosField(
+                    controller: _password,
+                    label: 'Password',
+                    symbol: 'lock',
+                    obscureText: _obscure,
+                    showVisibilityButton: true,
+                    onToggleVisibility: () =>
+                        setState(() => _obscure = !_obscure),
+                    textInputAction: TextInputAction.done,
+                    autofillHints: const [AutofillHints.password],
+                    validator: _passwordValidator,
+                    onFieldSubmitted: (_) => _submit(),
+                  ),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: CupertinoButton(
+                      padding: EdgeInsets.zero,
+                      foregroundColor: linkColor,
+                      onPressed: _loading
+                          ? null
+                          : () => context.push('/auth/reset'),
+                      child: const Text('Forgot password?'),
+                    ),
+                  ),
+                  if (_error != null) ...[
+                    Semantics(
+                      liveRegion: true,
+                      child: _messageBox(_error!, isError: true),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  CupertinoButton.filled(
+                    minimumSize: const Size(44, 52),
+                    borderRadius: BorderRadius.circular(14),
+                    foregroundColor: CupertinoColors.white,
+                    onPressed: _loading ? null : _submit,
+                    child: _loading
+                        ? Semantics(
+                            label: 'Signing in',
+                            liveRegion: true,
+                            child: const CupertinoActivityIndicator(),
+                          )
+                        : const Text('Sign in'),
+                  ),
+                  const SizedBox(height: 22),
+                  Divider(height: 1, color: KinfitColors.line),
+                  const SizedBox(height: 12),
+                  CupertinoButton(
+                    foregroundColor: linkColor,
+                    onPressed: _loading ? null : () => context.go('/'),
+                    child: const Text('Create an account'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _iosField({
+    required TextEditingController controller,
+    required String label,
+    required String symbol,
+    required String? Function(String?) validator,
+    TextInputType? keyboardType,
+    TextInputAction? textInputAction,
+    TextCapitalization textCapitalization = TextCapitalization.none,
+    Iterable<String>? autofillHints,
+    bool obscureText = false,
+    bool showVisibilityButton = false,
+    VoidCallback? onToggleVisibility,
+    ValueChanged<String>? onFieldSubmitted,
+  }) => Container(
+    decoration: BoxDecoration(
+      color: KinfitColors.surface,
+      border: Border.all(color: KinfitColors.line),
+      borderRadius: BorderRadius.circular(14),
+    ),
+    child: Row(
+      children: [
+        Expanded(
+          child: CupertinoTextFormFieldRow(
+            controller: controller,
+            placeholder: label,
+            prefix: Padding(
+              padding: const EdgeInsets.only(right: 9),
+              child: KinfitIcon(switch (symbol) {
+                'person' => Icons.person_outline,
+                'envelope' => Icons.mail_outline,
+                _ => Icons.lock_outline,
+              }),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            decoration: const BoxDecoration(),
+            style: TextStyle(color: KinfitColors.ink, fontSize: 16),
+            placeholderStyle: TextStyle(color: KinfitColors.muted),
+            cursorColor: KinfitColors.green,
+            keyboardType: keyboardType,
+            textInputAction: textInputAction,
+            textCapitalization: textCapitalization,
+            autofillHints: autofillHints,
+            obscureText: obscureText,
+            autocorrect: symbol == 'person',
+            enableSuggestions: symbol == 'person',
+            onFieldSubmitted: onFieldSubmitted,
+            validator: validator,
+          ),
+        ),
+        if (showVisibilityButton)
+          CupertinoButton(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            minimumSize: const Size(44, 44),
+            onPressed: onToggleVisibility,
+            child: KinfitIcon(
+              obscureText
+                  ? Icons.visibility_outlined
+                  : Icons.visibility_off_outlined,
+              color: KinfitColors.muted,
+              size: 20,
+              semanticLabel: obscureText ? 'Show password' : 'Hide password',
+            ),
+          ),
+      ],
+    ),
+  );
+
   Widget _messageBox(String message, {required bool isError}) => Container(
     padding: const EdgeInsets.all(13),
     decoration: BoxDecoration(
@@ -346,7 +682,11 @@ class _AuthScreenState extends State<AuthScreen> {
     child: Text(
       message,
       style: TextStyle(
-        color: isError ? const Color(0xFF9C352D) : KinfitColors.green,
+        color: isError
+            ? (KinfitColors.isDark
+                  ? const Color(0xFFFFAB9E)
+                  : const Color(0xFF9C352D))
+            : KinfitColors.green,
         height: 1.35,
       ),
     ),

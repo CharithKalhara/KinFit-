@@ -38,7 +38,7 @@ class KinfitTap extends StatelessWidget {
     this.borderRadius,
   });
 
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final Widget child;
   final BorderRadius? borderRadius;
 

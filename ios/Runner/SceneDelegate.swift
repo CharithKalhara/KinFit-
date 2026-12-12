@@ -166,16 +166,11 @@ private final class KinfitNativeTabBar: NSObject, UITabBarDelegate {
         pointSize: pointSize,
         weight: .medium
       )
-      let source = UIImage(systemName: name, withConfiguration: configuration)
-        ?? UIImage(
-          systemName: "figure.strengthtraining.traditional",
-          withConfiguration: configuration
-        )
-        ?? UIImage(systemName: "dumbbell", withConfiguration: configuration)
-      guard let symbol = source?.withTintColor(tint, renderingMode: .alwaysOriginal) else {
+      guard let source = UIImage(systemName: name, withConfiguration: configuration) else {
         result(nil)
         return
       }
+      let symbol = source.withTintColor(tint, renderingMode: .alwaysOriginal)
 
       let rendererFormat = UIGraphicsImageRendererFormat()
       rendererFormat.scale = 4

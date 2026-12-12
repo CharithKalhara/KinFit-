@@ -72,6 +72,8 @@ flutter:
   assets:
     - assets/mediapipe/
     - assets/brand/
+    - assets/onboarding/
+    - assets/pose_icons/
 
 hooks:
   user_defines:

@@ -802,12 +802,24 @@ class _WorkoutScreenState extends State<WorkoutScreen>
             ),
           ),
           const SizedBox(width: 10),
-          IconButton.filledTonal(
-            onPressed: _confirmStop,
-            icon: const KinfitIcon(Icons.stop_rounded),
-            tooltip: 'End session',
-            style: IconButton.styleFrom(fixedSize: const Size(56, 56)),
-          ),
+          if (Theme.of(context).platform == TargetPlatform.iOS)
+            CupertinoButton.filled(
+              onPressed: _confirmStop,
+              padding: EdgeInsets.zero,
+              borderRadius: BorderRadius.circular(18),
+              child: const SizedBox(
+                width: 56,
+                height: 56,
+                child: Center(child: KinfitIcon(Icons.stop_rounded)),
+              ),
+            )
+          else
+            IconButton.filledTonal(
+              onPressed: _confirmStop,
+              icon: const KinfitIcon(Icons.stop_rounded),
+              tooltip: 'End session',
+              style: IconButton.styleFrom(fixedSize: const Size(56, 56)),
+            ),
         ],
       ),
   ];
