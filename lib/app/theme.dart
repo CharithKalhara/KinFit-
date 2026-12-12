@@ -119,9 +119,12 @@ ThemeData get kinfitTheme => ThemeData(
   appBarTheme: AppBarTheme(
     backgroundColor: KinfitColors.surface,
     foregroundColor: KinfitColors.ink,
+    toolbarHeight: 60,
+    titleSpacing: 20,
     elevation: 0,
     scrolledUnderElevation: 0,
     centerTitle: defaultTargetPlatform == TargetPlatform.iOS,
+    surfaceTintColor: Colors.transparent,
     titleTextStyle: TextStyle(
       color: KinfitColors.ink,
       fontSize: 19,
@@ -130,11 +133,15 @@ ThemeData get kinfitTheme => ThemeData(
     ),
   ),
   navigationBarTheme: NavigationBarThemeData(
-    height: 68,
+    height: 72,
     backgroundColor: KinfitColors.surface,
     indicatorColor: KinfitColors.green.withValues(alpha: .1),
+    indicatorShape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(17),
+    ),
     labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
     elevation: 0,
+    surfaceTintColor: Colors.transparent,
     labelTextStyle: WidgetStateProperty.resolveWith(
       (states) => TextStyle(
         fontSize: 11,
@@ -150,14 +157,26 @@ ThemeData get kinfitTheme => ThemeData(
   ),
   filledButtonTheme: FilledButtonThemeData(
     style: FilledButton.styleFrom(
-      minimumSize: const Size(44, 50),
+      minimumSize: const Size(44, 52),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(
-          defaultTargetPlatform == TargetPlatform.iOS ? 13 : 15,
+          defaultTargetPlatform == TargetPlatform.iOS ? 15 : 17,
         ),
       ),
+      textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
       tapTargetSize: MaterialTapTargetSize.padded,
     ),
+  ),
+  dividerTheme: DividerThemeData(
+    color: KinfitColors.line,
+    thickness: .7,
+    space: 1,
+  ),
+  snackBarTheme: SnackBarThemeData(
+    behavior: SnackBarBehavior.floating,
+    backgroundColor: KinfitColors.ink,
+    contentTextStyle: TextStyle(color: KinfitColors.surface),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
   ),
   switchTheme: SwitchThemeData(
     thumbColor: WidgetStateProperty.resolveWith(
