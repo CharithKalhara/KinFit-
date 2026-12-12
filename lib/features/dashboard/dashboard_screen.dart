@@ -226,65 +226,174 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
     );
   }
 
-  Widget _home(BuildContext context) => ListView(
-    padding: const EdgeInsets.fromLTRB(22, 14, 22, 32),
-    children: [
-      Text(
-        _todayLabel,
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-          color: KinfitColors.muted,
-          letterSpacing: 1.2,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-      const SizedBox(height: 8),
-      Text('Today', style: Theme.of(context).textTheme.headlineMedium),
-      const SizedBox(height: 8),
-      Text(
-        widget.ncd
-            ? 'Gentle movement, guided at your pace.'
-            : 'Your in-room movement coach, ready when you are.',
-        style: Theme.of(context).textTheme.bodyMedium,
-      ),
-      const SizedBox(height: 20),
-      _modeCard(),
-      const SizedBox(height: 22),
-      if (widget.ncd) ...[
-        _checkinCard(context),
-        const SizedBox(height: 10),
-        Text(
-          'Follow your clinician’s exercise plan and use only the movements they recommend.',
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
-        const SizedBox(height: 24),
-      ],
-      _activityStats(),
-      const SizedBox(height: 24),
-      if (_mode == UserMode.supportive) ...[
-        _checkinCard(context),
-        const SizedBox(height: 12),
-        _testCard(context),
-        const SizedBox(height: 25),
-      ],
-      SectionTitle(
-        'Ready when you are',
-        trailing: KinfitTextButton(
-          label: 'See all',
-          onPressed: () => _selectTab(1, syncNative: true),
-        ),
-      ),
-      const SizedBox(height: 12),
-      ...exercises
-          .where((e) => e.modes.contains(_mode))
-          .map(
-            (e) => Padding(
-              padding: const EdgeInsets.only(bottom: 11),
-              child: _exerciseTile(context, e),
+  Widget _home(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final headerColor = KinfitColors.isDark
+        ? KinfitColors.raisedSurface
+        : const Color(0xFF123D32);
+    final availableExercises = exercises.where((e) => e.modes.contains(_mode));
+    return ListView(
+      key: const PageStorageKey('today'),
+      padding: const EdgeInsets.only(bottom: 16),
+      children: [
+        ColoredBox(
+          color: headerColor,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(22, 18, 22, 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  MaterialLocalizations.of(
+                    context,
+                  ).formatMediumDate(DateTime.now()),
+                  style: text.labelLarge?.copyWith(
+                    color: const Color(0xFFD1E8DD),
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    'Today',
+                    style: text.headlineMedium?.copyWith(color: Colors.white),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                _modeCard(),
+              ],
             ),
           ),
-      const SizedBox(height: 13),
-      _privacyNote(),
-    ],
+        ),
+        ColoredBox(
+          color: headerColor,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: KinfitColors.canvas,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(28),
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _dashboardGrid(
+                    minItemWidth: 132,
+                    children: [
+                      _quickAction(
+                        label: 'Workouts',
+                        icon: Icons.fitness_center_rounded,
+                        onTap: () => _selectTab(1, syncNative: true),
+                      ),
+                      _quickAction(
+                        label: 'Progress',
+                        icon: Icons.insights_rounded,
+                        onTap: () => _selectTab(2, syncNative: true),
+                      ),
+                    ],
+                  ),
+                  if (_mode != UserMode.general) ...[
+                    const SizedBox(height: 14),
+                    _checkinCard(context),
+                    const SizedBox(height: 10),
+                    if (widget.ncd)
+                      Text(
+                        'Follow your clinician’s exercise plan and use only the movements they recommend.',
+                        style: text.bodyMedium,
+                      )
+                    else
+                      _testCard(context),
+                  ],
+                  const SizedBox(height: 26),
+                  _activityStats(),
+                  const SizedBox(height: 24),
+                  SectionTitle(
+                    'Workout library',
+                    trailing: KinfitTextButton(
+                      label: 'See all',
+                      onPressed: () => _selectTab(1, syncNative: true),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  for (final exercise in availableExercises)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: _exerciseTile(context, exercise),
+                    ),
+                  const SizedBox(height: 8),
+                  _privacyNote(),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _quickAction({
+    required String label,
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
+    final radius = BorderRadius.circular(18);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: KinfitColors.surface,
+        border: Border.all(color: KinfitColors.line),
+        borderRadius: radius,
+      ),
+      child: KinfitTap(
+        borderRadius: radius,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              KinfitIcon(icon, size: 21, color: KinfitColors.green),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  label,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+              KinfitIcon(
+                Icons.chevron_right_rounded,
+                size: 16,
+                color: KinfitColors.muted,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _dashboardGrid({
+    required double minItemWidth,
+    required List<Widget> children,
+  }) => LayoutBuilder(
+    builder: (context, constraints) {
+      const gap = 10.0;
+      final minWidth = MediaQuery.textScalerOf(context).scale(minItemWidth);
+      final fit = ((constraints.maxWidth + gap) / (minWidth + gap)).floor();
+      final columns = fit >= 4 && children.length == 4
+          ? 4
+          : fit >= 2
+          ? 2
+          : 1;
+      final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+      return Wrap(
+        spacing: gap,
+        runSpacing: gap,
+        children: [
+          for (final child in children) SizedBox(width: width, child: child),
+        ],
+      );
+    },
   );
 
   Widget _activityStats() => FutureBuilder<List<WorkoutRecord>>(
@@ -301,102 +410,157 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
         return const Text('Activity history is unavailable.');
       }
       final records = snapshot.data ?? const <WorkoutRecord>[];
-      final now = DateTime.now();
-      final today = DateTime(now.year, now.month, now.day);
-      final weekStart = today.subtract(Duration(days: today.weekday - 1));
-      final dated = records
-          .map(
-            (record) => (
-              record: record,
-              date: DateTime.tryParse(record.date)?.toLocal(),
-            ),
-          )
-          .where((entry) => entry.date != null)
-          .toList();
-      final thisWeek = dated.where((entry) {
-        final day = DateTime(
-          entry.date!.year,
-          entry.date!.month,
-          entry.date!.day,
-        );
-        return !day.isBefore(weekStart) &&
-            day.isBefore(weekStart.add(const Duration(days: 7)));
-      }).toList();
-      final activeDays = dated
-          .map(
-            (entry) =>
-                DateTime(entry.date!.year, entry.date!.month, entry.date!.day),
-          )
-          .toSet();
+      final today = DateUtils.dateOnly(DateTime.now());
+      final weekStart = DateUtils.addDaysToDate(today, 1 - today.weekday);
+      final lastWeekStart = DateUtils.addDaysToDate(weekStart, -7);
+      final nextWeekStart = DateUtils.addDaysToDate(weekStart, 7);
+      final activeDays = <DateTime>{};
+      var sessions = 0;
+      var reps = 0;
+      var seconds = 0;
+      var lastWeekSessions = 0;
+      var lastWeekSeconds = 0;
+
+      for (final record in records) {
+        final date = DateTime.tryParse(record.date)?.toLocal();
+        if (date == null) continue;
+        final day = DateUtils.dateOnly(date);
+        activeDays.add(day);
+        if (!day.isBefore(weekStart) && day.isBefore(nextWeekStart)) {
+          sessions++;
+          reps += record.repetitions;
+          seconds += record.seconds;
+        } else if (!day.isBefore(lastWeekStart) && day.isBefore(weekStart)) {
+          lastWeekSessions++;
+          lastWeekSeconds += record.seconds;
+        }
+      }
+
       var streak = 0;
       var streakDay = activeDays.contains(today)
           ? today
-          : today.subtract(const Duration(days: 1));
+          : DateUtils.addDaysToDate(today, -1);
       while (activeDays.contains(streakDay)) {
         streak++;
-        streakDay = streakDay.subtract(const Duration(days: 1));
+        streakDay = DateUtils.addDaysToDate(streakDay, -1);
       }
-      final sessions = thisWeek.length;
-      final reps = thisWeek.fold<int>(
-        0,
-        (total, entry) => total + entry.record.repetitions,
-      );
-      final seconds = thisWeek.fold<int>(
-        0,
-        (total, entry) => total + entry.record.seconds,
-      );
-      final activeTime = seconds < 60
-          ? '$seconds sec'
-          : seconds < 3600
-          ? '${seconds ~/ 60} min'
-          : '${seconds ~/ 3600}h ${(seconds % 3600) ~/ 60}m';
+      final localizations = MaterialLocalizations.of(context);
+      final period =
+          '${localizations.formatShortMonthDay(weekStart)} – '
+          '${localizations.formatShortMonthDay(DateUtils.addDaysToDate(weekStart, 6))}';
+      final text = Theme.of(context).textTheme;
       return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SectionTitle('Your activity'),
+          const SectionTitle('This week'),
           const SizedBox(height: 4),
-          Text('This week', style: Theme.of(context).textTheme.bodyMedium),
+          Text(period, style: text.bodyMedium),
           const SizedBox(height: 12),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final metricWidth = MediaQuery.textScalerOf(context).scale(124);
-              final columns = constraints.maxWidth >= 4 * metricWidth + 30
-                  ? 4
-                  : constraints.maxWidth >= 2 * metricWidth + 10
-                  ? 2
-                  : 1;
-              final gap = 10.0;
-              final width =
-                  (constraints.maxWidth - gap * (columns - 1)) / columns;
-              final metrics = [
-                ('Sessions', '$sessions', Icons.fitness_center_rounded),
-                ('Repetitions', '$reps', Icons.repeat_rounded),
-                ('Active time', activeTime, Icons.timer_outlined),
-                (
-                  'Current streak',
-                  '$streak ${streak == 1 ? 'day' : 'days'}',
-                  Icons.local_fire_department_outlined,
-                ),
-              ];
-              return Wrap(
-                spacing: gap,
-                runSpacing: gap,
-                children: [
-                  for (final metric in metrics)
-                    SizedBox(
-                      width: width,
-                      child: _statCard(metric.$1, metric.$2, metric.$3),
-                    ),
-                ],
-              );
-            },
+          _dashboardGrid(
+            minItemWidth: 124,
+            children: [
+              _statCard('Sessions', '$sessions', Icons.fitness_center_rounded),
+              _statCard('Repetitions', '$reps', Icons.repeat_rounded),
+              _statCard(
+                'Active time',
+                _activeTime(seconds),
+                Icons.timer_outlined,
+              ),
+              _statCard(
+                'Current streak',
+                '$streak ${streak == 1 ? 'day' : 'days'}',
+                Icons.local_fire_department_outlined,
+              ),
+            ],
           ),
           const SizedBox(height: 12),
           _weekSummary(context, weekStart, today, activeDays),
+          const SizedBox(height: 10),
+          Text(
+            'Last week: $lastWeekSessions ${lastWeekSessions == 1 ? 'session' : 'sessions'}'
+            ' · ${_activeTime(lastWeekSeconds)} active',
+            style: text.bodyMedium,
+          ),
+          const SizedBox(height: 22),
+          _recentWorkouts(context, records),
         ],
       );
     },
   );
+
+  Widget _recentWorkouts(BuildContext context, List<WorkoutRecord> records) {
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionTitle(
+          'Recent workouts',
+          trailing: records.isEmpty
+              ? null
+              : KinfitTextButton(
+                  label: 'View history',
+                  onPressed: () => _selectTab(2, syncNative: true),
+                ),
+        ),
+        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+          decoration: BoxDecoration(
+            color: KinfitColors.surface,
+            border: Border.all(color: KinfitColors.line),
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: records.isEmpty
+              ? Text(
+                  'Completed workouts will appear here.',
+                  style: text.bodyMedium,
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (index, record) in records.take(3).indexed) ...[
+                      if (index > 0) const Divider(height: 16),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Padding(
+                            padding: EdgeInsets.only(top: 2),
+                            child: KinfitIcon(
+                              Icons.check_circle_outline,
+                              color: KinfitColors.green,
+                              size: 20,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(record.name, style: text.titleMedium),
+                                const SizedBox(height: 3),
+                                Text(
+                                  '${_formatRecordDate(record.date)} · '
+                                  '${record.repetitions} reps · ${_activeTime(record.seconds)}',
+                                  style: text.bodyMedium,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+        ),
+      ],
+    );
+  }
+
+  String _activeTime(int seconds) {
+    if (seconds < 60) return '$seconds sec';
+    if (seconds < 3600) return '${seconds ~/ 60} min';
+    return '${seconds ~/ 3600}h ${(seconds % 3600) ~/ 60}m';
+  }
 
   Widget _weekSummary(
     BuildContext context,
@@ -407,8 +571,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
     const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     final week = List.generate(
       weekdays.length,
-      (index) =>
-          DateTime(weekStart.year, weekStart.month, weekStart.day + index),
+      (index) => DateUtils.addDaysToDate(weekStart, index),
     );
     final workedOut = week.where(activeDays.contains).length;
     final text = Theme.of(context).textTheme;
@@ -514,10 +677,9 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
   Widget _modeCard() => Container(
     padding: const EdgeInsets.all(17),
     decoration: BoxDecoration(
-      color: KinfitColors.isDark
-          ? KinfitColors.raisedSurface
-          : const Color(0xFF1A382F),
-      borderRadius: BorderRadius.circular(22),
+      color: Colors.white.withValues(alpha: .08),
+      border: Border.all(color: Colors.white.withValues(alpha: .14)),
+      borderRadius: BorderRadius.circular(18),
     ),
     child: Row(
       children: [
@@ -601,34 +763,6 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
       ],
     ),
   );
-
-  String get _todayLabel {
-    const weekdays = [
-      'MONDAY',
-      'TUESDAY',
-      'WEDNESDAY',
-      'THURSDAY',
-      'FRIDAY',
-      'SATURDAY',
-      'SUNDAY',
-    ];
-    const months = [
-      'JANUARY',
-      'FEBRUARY',
-      'MARCH',
-      'APRIL',
-      'MAY',
-      'JUNE',
-      'JULY',
-      'AUGUST',
-      'SEPTEMBER',
-      'OCTOBER',
-      'NOVEMBER',
-      'DECEMBER',
-    ];
-    final today = DateTime.now();
-    return '${weekdays[today.weekday - 1]}, ${months[today.month - 1]} ${today.day}';
-  }
 
   Widget _checkinCard(BuildContext context) => KinfitTap(
     onTap: () => context.push('/check-in'),
@@ -860,7 +994,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
                           '${records.length} completed ${records.length == 1 ? 'session' : 'sessions'}',
                           softWrap: true,
                           style: TextStyle(
-                            color: KinfitColors.ink,
+                            color: Colors.white,
                             fontWeight: FontWeight.w700,
                             fontSize: 17,
                           ),

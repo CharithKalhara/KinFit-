@@ -8,135 +8,136 @@ import 'exercise_artwork.dart';
 
 class ExerciseDetailScreen extends StatelessWidget {
   const ExerciseDetailScreen({super.key, required this.exercise});
+
   final Exercise exercise;
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final number = exercises.indexWhere((item) => item.id == exercise.id) + 1;
+    final theme = Theme.of(context);
     return KinfitScaffold(
       appBar: KinfitAppBar(
         title: const Text('Exercise guide'),
-        useCupertino: Theme.of(context).platform == TargetPlatform.iOS,
+        useCupertino: theme.platform == TargetPlatform.iOS,
       ),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(22, 10, 22, 24),
-          children: [
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: KinfitColors.softSurface,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: KinfitColors.line),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final textScale =
+                      MediaQuery.textScalerOf(context).scale(16) / 16;
+                  final room = constraints.maxHeight / textScale;
+                  // Give larger text and short viewports room by removing the
+                  // decorative artwork before reducing the size of the card.
+                  final artSize = switch (room) {
+                    >= 510 => 112.0,
+                    >= 410 => 72.0,
+                    _ => 0.0,
+                  };
+                  return FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: SizedBox(
+                      width: constraints.maxWidth,
+                      child: _workoutCard(context, artSize),
+                    ),
+                  );
+                },
               ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _workoutCard(BuildContext context, double artSize) {
+    final text = Theme.of(context).textTheme;
+    final number = exercises.indexWhere((item) => item.id == exercise.id) + 1;
+    final compact = artSize == 0;
+    final borderRadius = BorderRadius.circular(24);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: KinfitColors.surface,
+        borderRadius: borderRadius,
+        border: Border.all(color: KinfitColors.line),
+      ),
+      child: ClipRRect(
+        borderRadius: borderRadius,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ColoredBox(
+              color: const Color(0xFF123D32),
               child: Padding(
-                padding: const EdgeInsets.all(14),
+                padding: EdgeInsets.all(compact ? 16 : 20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (number > 0)
+                    if (artSize > 0)
+                      Center(
+                        child: ExerciseArtwork(
+                          exerciseId: exercise.id,
+                          size: artSize,
+                        ),
+                      ),
+                    if (number > 0) ...[
                       Text(
                         'Workout ${number.toString().padLeft(2, '0')}',
                         style: text.labelLarge?.copyWith(
-                          color: KinfitColors.ink,
+                          color: const Color(0xFFD1E8DD),
                         ),
                       ),
-                    Center(
-                      child: ExerciseArtwork(
-                        exerciseId: exercise.id,
-                        size: 156,
+                      const SizedBox(height: 4),
+                    ],
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        exercise.name,
+                        style: text.headlineSmall?.copyWith(
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
             ),
-            const SizedBox(height: 20),
-            Semantics(
-              header: true,
-              child: Text(exercise.name, style: text.headlineMedium),
-            ),
-            const SizedBox(height: 8),
-            Text(exercise.description, style: text.bodyLarge),
-            const SizedBox(height: 15),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                InfoPill(icon: Icons.accessibility_new, label: exercise.focus),
-                InfoPill(
-                  icon: Icons.schedule,
-                  label: exercise.duration,
-                  color: KinfitColors.muted,
-                ),
-              ],
-            ),
-            const SizedBox(height: 25),
-            const SectionTitle('How to move'),
-            const SizedBox(height: 12),
-            ...exercise.instructions.asMap().entries.map(
-              (entry) => Padding(
-                padding: const EdgeInsets.only(bottom: 14),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      constraints: const BoxConstraints(
-                        minWidth: 28,
-                        minHeight: 28,
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 7,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: KinfitColors.softSurface,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        '${entry.key + 1}',
-                        style: text.labelLarge?.copyWith(
-                          color: KinfitColors.ink,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 11),
-                    Expanded(
-                      child: Text(
-                        entry.value,
-                        style: Theme.of(context).textTheme.bodyLarge,
-                      ),
-                    ),
-                  ],
-                ),
+            Padding(
+              padding: EdgeInsets.all(compact ? 16 : 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(exercise.description, style: text.bodyLarge),
+                  const SizedBox(height: 8),
+                  Text(
+                    '${exercise.focus} · ${exercise.duration}',
+                    style: text.bodyMedium,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    exercise.modes.contains(UserMode.ncd)
+                        ? 'Follow your clinician’s guidance. Stop if you feel pain or dizziness.'
+                        : 'Stop if you feel pain or dizziness.',
+                    style: text.bodyMedium,
+                  ),
+                  const SizedBox(height: 14),
+                  PrimaryButton(
+                    label: 'Start workout',
+                    icon: Icons.play_arrow_rounded,
+                    onPressed: () =>
+                        context.push('/workout/${exercise.id}?start=1'),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Opens the camera for movement tracking.',
+                    textAlign: TextAlign.center,
+                    style: text.bodySmall?.copyWith(color: KinfitColors.muted),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(height: 5),
-            Container(
-              padding: const EdgeInsets.all(15),
-              decoration: BoxDecoration(
-                color: KinfitColors.alertSurface,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Text(
-                'Stop if you feel pain, dizziness, or unusual discomfort. Follow guidance from your healthcare professional.',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: KinfitColors.ink,
-                  height: 1.4,
-                ),
-              ),
-            ),
-            const SizedBox(height: 23),
-            Text(
-              'The camera opens and the session starts once your movement is in view. Camera frames stay on this device.',
-              style: text.bodyMedium,
-            ),
-            const SizedBox(height: 12),
-            PrimaryButton(
-              label: 'Start workout',
-              icon: Icons.play_arrow_rounded,
-              onPressed: () => context.push('/workout/${exercise.id}?start=1'),
             ),
           ],
         ),
