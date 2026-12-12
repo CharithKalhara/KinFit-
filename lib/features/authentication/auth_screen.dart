@@ -91,134 +91,227 @@ class _AuthScreenState extends State<AuthScreen> {
       AuthPage.register => 'Create an account with your email address.',
       AuthPage.reset => 'We’ll send a reset link if an account exists.',
     };
+    final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
     return KinfitScaffold(
-      appBar: KinfitAppBar(
-        title: const Text('Account'),
-        useCupertino: Theme.of(context).platform == TargetPlatform.iOS,
-      ),
       body: SafeArea(
-        child: Form(
-          key: _formKey,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(24, 16, 24, 26),
-            children: [
-              Text(heading, style: Theme.of(context).textTheme.headlineSmall),
-              const SizedBox(height: 8),
-              Text(subtitle, style: Theme.of(context).textTheme.bodyLarge),
-              const SizedBox(height: 25),
-              if (widget.page == AuthPage.register) ...[
-                TextFormField(
-                  controller: _name,
-                  textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(
-                    labelText: 'Name',
-                    prefixIcon: KinfitIcon(Icons.person_outline),
-                  ),
-                  validator: (value) => (value?.trim().length ?? 0) < 2
-                      ? 'Enter your name'
-                      : null,
-                ),
-                const SizedBox(height: 13),
-              ],
-              TextFormField(
-                controller: _email,
-                keyboardType: TextInputType.emailAddress,
-                autofillHints: const [AutofillHints.email],
-                decoration: const InputDecoration(
-                  labelText: 'Email address',
-                  prefixIcon: KinfitIcon(Icons.mail_outline),
-                ),
-                validator: _emailValidator,
-              ),
-              if (widget.page != AuthPage.reset) ...[
-                const SizedBox(height: 13),
-                TextFormField(
-                  controller: _password,
-                  obscureText: _obscure,
-                  autofillHints: widget.page == AuthPage.login
-                      ? const [AutofillHints.password]
-                      : const [AutofillHints.newPassword],
-                  decoration: InputDecoration(
-                    labelText: 'Password',
-                    prefixIcon: const KinfitIcon(Icons.lock_outline),
-                    suffixIcon: IconButton(
-                      onPressed: () => setState(() => _obscure = !_obscure),
-                      icon: KinfitIcon(
-                        _obscure
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
+        child: AutofillGroup(
+          child: Form(
+            key: _formKey,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 480),
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(24, 22, 24, 30),
+                  children: [
+                    Row(
+                      children: [
+                        const KinfitLogoMark(size: 46, cornerRadius: 13),
+                        const SizedBox(width: 12),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'KinFit',
+                              style: Theme.of(
+                                context,
+                              ).textTheme.titleLarge?.copyWith(fontSize: 20),
+                            ),
+                            Text(
+                              'MOVEMENT COACH',
+                              style: TextStyle(
+                                color: KinfitColors.muted,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 1.3,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const Spacer(),
+                        if (widget.page != AuthPage.login)
+                          IconButton(
+                            tooltip: 'Back to sign in',
+                            onPressed: () => context.go('/auth/login'),
+                            icon: const KinfitIcon(
+                              Icons.arrow_back_ios_new_rounded,
+                              color: KinfitColors.green,
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 34),
+                    Text(
+                      heading,
+                      style: Theme.of(context).textTheme.headlineMedium,
+                    ),
+                    const SizedBox(height: 9),
+                    Text(
+                      subtitle,
+                      style: Theme.of(context).textTheme.bodyLarge,
+                    ),
+                    const SizedBox(height: 22),
+                    Container(
+                      padding: const EdgeInsets.all(15),
+                      decoration: BoxDecoration(
+                        color: KinfitColors.softSurface,
+                        borderRadius: BorderRadius.circular(isIOS ? 16 : 18),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 42,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: KinfitColors.green.withValues(alpha: .1),
+                              borderRadius: BorderRadius.circular(13),
+                            ),
+                            child: const KinfitIcon(
+                              Icons.directions_run_rounded,
+                              color: KinfitColors.green,
+                              size: 22,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              'Your in-room movement coach, ready when you are.',
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(
+                                    color: KinfitColors.ink,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-                  validator: (value) => (value?.length ?? 0) < 8
-                      ? 'Use at least 8 characters'
-                      : null,
-                ),
-              ],
-              if (widget.page == AuthPage.register) ...[
-                const SizedBox(height: 13),
-                TextFormField(
-                  controller: _confirm,
-                  obscureText: _obscure,
-                  decoration: const InputDecoration(
-                    labelText: 'Confirm password',
-                    prefixIcon: KinfitIcon(Icons.lock_outline),
-                  ),
-                  validator: (value) =>
-                      value != _password.text ? 'Passwords do not match' : null,
-                ),
-              ],
-              if (_error != null) ...[
-                const SizedBox(height: 15),
-                _messageBox(_error!, isError: true),
-              ],
-              if (_success != null) ...[
-                const SizedBox(height: 15),
-                _messageBox(_success!, isError: false),
-              ],
-              const SizedBox(height: 20),
-              PrimaryButton(
-                label: _loading
-                    ? 'Please wait…'
-                    : widget.page == AuthPage.login
-                    ? 'Sign in'
-                    : widget.page == AuthPage.register
-                    ? 'Create account'
-                    : 'Send reset link',
-                onPressed: _loading ? null : _submit,
-                icon: Icons.arrow_forward_rounded,
-              ),
-              if (widget.page == AuthPage.login)
-                Center(
-                  child: KinfitTextButton(
-                    onPressed: () => context.push('/auth/reset'),
-                    label: 'Forgot password?',
-                  ),
-                ),
-              if (widget.page != AuthPage.reset)
-                Center(
-                  child: KinfitTextButton(
-                    onPressed: () => context.push(
-                      widget.page == AuthPage.login
-                          ? '/auth/register'
-                          : '/auth/login',
+                    const SizedBox(height: 25),
+                    if (widget.page == AuthPage.register) ...[
+                      TextFormField(
+                        controller: _name,
+                        textCapitalization: TextCapitalization.words,
+                        textInputAction: TextInputAction.next,
+                        decoration: const InputDecoration(
+                          labelText: 'Name',
+                          prefixIcon: KinfitIcon(Icons.person_outline),
+                        ),
+                        validator: (value) => (value?.trim().length ?? 0) < 2
+                            ? 'Enter your name'
+                            : null,
+                      ),
+                      const SizedBox(height: 13),
+                    ],
+                    TextFormField(
+                      controller: _email,
+                      keyboardType: TextInputType.emailAddress,
+                      autofillHints: const [AutofillHints.email],
+                      textInputAction: widget.page == AuthPage.reset
+                          ? TextInputAction.done
+                          : TextInputAction.next,
+                      decoration: const InputDecoration(
+                        labelText: 'Email address',
+                        prefixIcon: KinfitIcon(Icons.mail_outline),
+                      ),
+                      validator: _emailValidator,
                     ),
-                    label: widget.page == AuthPage.login
-                        ? 'New to Kinfit? Create an account'
-                        : 'Already have an account? Sign in',
-                  ),
-                ),
-              const SizedBox(height: 18),
-              Text(
-                'Authentication is provided by Firebase. Your workout history remains on this device.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: KinfitColors.muted,
-                  fontSize: 12,
-                  height: 1.45,
+                    if (widget.page != AuthPage.reset) ...[
+                      const SizedBox(height: 13),
+                      TextFormField(
+                        controller: _password,
+                        obscureText: _obscure,
+                        textInputAction: widget.page == AuthPage.register
+                            ? TextInputAction.next
+                            : TextInputAction.done,
+                        autofillHints: widget.page == AuthPage.login
+                            ? const [AutofillHints.password]
+                            : const [AutofillHints.newPassword],
+                        decoration: InputDecoration(
+                          labelText: 'Password',
+                          prefixIcon: const KinfitIcon(Icons.lock_outline),
+                          suffixIcon: IconButton(
+                            onPressed: () =>
+                                setState(() => _obscure = !_obscure),
+                            icon: KinfitIcon(
+                              _obscure
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                            ),
+                          ),
+                        ),
+                        validator: (value) => (value?.length ?? 0) < 8
+                            ? 'Use at least 8 characters'
+                            : null,
+                      ),
+                    ],
+                    if (widget.page == AuthPage.register) ...[
+                      const SizedBox(height: 13),
+                      TextFormField(
+                        controller: _confirm,
+                        obscureText: _obscure,
+                        textInputAction: TextInputAction.done,
+                        decoration: const InputDecoration(
+                          labelText: 'Confirm password',
+                          prefixIcon: KinfitIcon(Icons.lock_outline),
+                        ),
+                        validator: (value) => value != _password.text
+                            ? 'Passwords do not match'
+                            : null,
+                      ),
+                    ],
+                    if (_error != null) ...[
+                      const SizedBox(height: 15),
+                      _messageBox(_error!, isError: true),
+                    ],
+                    if (_success != null) ...[
+                      const SizedBox(height: 15),
+                      _messageBox(_success!, isError: false),
+                    ],
+                    const SizedBox(height: 20),
+                    PrimaryButton(
+                      label: _loading
+                          ? 'Please wait…'
+                          : widget.page == AuthPage.login
+                          ? 'Sign in'
+                          : widget.page == AuthPage.register
+                          ? 'Create account'
+                          : 'Send reset link',
+                      onPressed: _loading ? null : _submit,
+                      icon: Icons.arrow_forward_rounded,
+                    ),
+                    if (widget.page == AuthPage.login)
+                      Center(
+                        child: KinfitTextButton(
+                          onPressed: () => context.push('/auth/reset'),
+                          label: 'Forgot password?',
+                        ),
+                      ),
+                    if (widget.page != AuthPage.reset)
+                      Center(
+                        child: KinfitTextButton(
+                          onPressed: () => context.push(
+                            widget.page == AuthPage.login
+                                ? '/auth/register'
+                                : '/auth/login',
+                          ),
+                          label: widget.page == AuthPage.login
+                              ? 'New to Kinfit? Create an account'
+                              : 'Already have an account? Sign in',
+                        ),
+                      ),
+                    const SizedBox(height: 18),
+                    Text(
+                      'Your account is protected by Firebase. Workout history stays on this device.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: KinfitColors.muted,
+                        fontSize: 12,
+                        height: 1.45,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ],
+            ),
           ),
         ),
       ),

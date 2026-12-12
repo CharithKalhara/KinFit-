@@ -20,9 +20,20 @@ service cloud.firestore {
         && resource.data.track == 'ncd'
         && resource.data.status in ['draft', 'rejected']
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['status', 'submittedAt'])
+          .hasOnly(['status', 'submittedAt', 'documents'])
         && request.resource.data.status == 'pending'
-        && request.resource.data.submittedAt == request.time;
+        && request.resource.data.submittedAt == request.time
+        && request.resource.data.documents is map
+        && request.resource.data.documents.keys()
+          .hasAll(['approvalLetter', 'prescription'])
+        && request.resource.data.documents.keys()
+          .hasOnly(['approvalLetter', 'prescription'])
+        && request.resource.data.documents.approvalLetter.matches(
+          'kinfit-ncd/' + uid + '/approval-letter/[0-9]+_[0-9a-f]{8}\\.(pdf|jpg|jpeg|png)'
+        )
+        && request.resource.data.documents.prescription.matches(
+          'kinfit-ncd/' + uid + '/prescription/[0-9]+_[0-9a-f]{8}\\.(pdf|jpg|jpeg|png)'
+        );
     }
   }
 }

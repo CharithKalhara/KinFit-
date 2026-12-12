@@ -22,8 +22,18 @@ workflows:
         script: |
           set -euo pipefail
 
+          SUPABASE_DART_DEFINES=()
+          if [ -n "${SUPABASE_URL:-}" ] && [ -n "${SUPABASE_PUBLISHABLE_KEY:-}" ]; then
+            SUPABASE_DART_DEFINES+=(
+              "--dart-define=SUPABASE_URL=$SUPABASE_URL"
+              "--dart-define=SUPABASE_PUBLISHABLE_KEY=$SUPABASE_PUBLISHABLE_KEY"
+            )
+          else
+            echo "Supabase settings are missing; NCD document submissions will be unavailable in this build."
+          fi
+
           # Generate Flutter's iOS build settings and plugin registrants first.
-          flutter build ios --release --no-codesign --config-only
+          flutter build ios --release --no-codesign --config-only "${SUPABASE_DART_DEFINES[@]}"
           cd "$CM_BUILD_DIR/ios"
           pod install
 
