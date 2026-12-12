@@ -9,7 +9,7 @@ abstract final class KinfitColors {
   static Color get ink =>
       isDark ? const Color(0xFFF5F5F5) : const Color(0xFF172623);
   static Color get muted =>
-      isDark ? const Color(0xFFACACAC) : const Color(0xFF75827D);
+      isDark ? const Color(0xFFACACAC) : const Color(0xFF596B63);
   static Color get canvas =>
       isDark ? const Color(0xFF000000) : const Color(0xFFF5F7F4);
   static const green = Color(0xFF1F745A);

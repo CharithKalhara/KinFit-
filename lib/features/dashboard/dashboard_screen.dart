@@ -11,7 +11,7 @@ import '../../app/native_tab_navigation.dart';
 import '../../app/theme.dart';
 import '../../core/widgets/kinfit_widgets.dart';
 import '../exercises/exercise.dart';
-import '../exercises/workout_number.dart';
+import '../exercises/exercise_artwork.dart';
 import '../workout/workout_history.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -56,7 +56,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
       _route = route;
       if (route != null) nativeTabRouteObserver.subscribe(this, route);
     }
-    _setNativeTabBarVisible(true);
+    _setNativeTabBarVisible(route?.isCurrent ?? false);
   }
 
   @override
@@ -149,6 +149,8 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
   @override
   Widget build(BuildContext context) {
     final titles = ['Today', 'Move library', 'Your progress', 'Profile'];
+    final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
+    final page = _tab == 0 ? _home(context) : _secondary(context, titles[_tab]);
     return KinfitScaffold(
       appBar: KinfitAppBar(
         leadingTitle: true,
@@ -190,8 +192,13 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
         ],
         useCupertino: Theme.of(context).platform == TargetPlatform.iOS,
       ),
-      body: _tab == 0 ? _home(context) : _secondary(context, titles[_tab]),
-      bottomNavigationBar: Theme.of(context).platform == TargetPlatform.iOS
+      body: Padding(
+        // The UIKit row is 49 pt. Leave breathing room for its floating
+        // glass edge above the device safe area handled by KinfitScaffold.
+        padding: EdgeInsets.only(bottom: isIOS ? 61 : 0),
+        child: page,
+      ),
+      bottomNavigationBar: isIOS
           ? null
           : NavigationBar(
               height: 68,
@@ -231,10 +238,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
         ),
       ),
       const SizedBox(height: 8),
-      Text(
-        'A little movement\na long way.',
-        style: Theme.of(context).textTheme.headlineMedium,
-      ),
+      Text('Today', style: Theme.of(context).textTheme.headlineMedium),
       const SizedBox(height: 8),
       Text(
         widget.ncd
@@ -244,17 +248,18 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
       ),
       const SizedBox(height: 20),
       _modeCard(),
-      const SizedBox(height: 24),
+      const SizedBox(height: 22),
+      if (widget.ncd) ...[
+        _checkinCard(context),
+        const SizedBox(height: 10),
+        Text(
+          'Follow your clinician’s exercise plan and use only the movements they recommend.',
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+        const SizedBox(height: 24),
+      ],
       _activityStats(),
       const SizedBox(height: 24),
-      if (widget.ncd) ...[
-        const Text(
-          'Follow your clinician’s exercise plan and use only the movements they recommend.',
-        ),
-        const SizedBox(height: 16),
-        _checkinCard(context),
-        const SizedBox(height: 25),
-      ],
       if (_mode == UserMode.supportive) ...[
         _checkinCard(context),
         const SizedBox(height: 12),
@@ -287,7 +292,13 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
     builder: (context, snapshot) {
       if (snapshot.connectionState == ConnectionState.waiting &&
           !snapshot.hasData) {
-        return const SizedBox.shrink();
+        return const Padding(
+          padding: EdgeInsets.symmetric(vertical: 12),
+          child: Center(child: KinfitProgressIndicator()),
+        );
+      }
+      if (snapshot.hasError) {
+        return const Text('Activity history is unavailable.');
       }
       final records = snapshot.data ?? const <WorkoutRecord>[];
       final now = DateTime.now();
@@ -335,18 +346,25 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
         (total, entry) => total + entry.record.seconds,
       );
       final activeTime = seconds < 60
-          ? '${seconds}s'
+          ? '$seconds sec'
           : seconds < 3600
-          ? '${seconds ~/ 60}m'
+          ? '${seconds ~/ 60} min'
           : '${seconds ~/ 3600}h ${(seconds % 3600) ~/ 60}m';
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SectionTitle('Your activity'),
+          const SizedBox(height: 4),
+          Text('This week', style: Theme.of(context).textTheme.bodyMedium),
           const SizedBox(height: 12),
           LayoutBuilder(
             builder: (context, constraints) {
-              final columns = constraints.maxWidth >= 560 ? 4 : 2;
+              final metricWidth = MediaQuery.textScalerOf(context).scale(124);
+              final columns = constraints.maxWidth >= 4 * metricWidth + 30
+                  ? 4
+                  : constraints.maxWidth >= 2 * metricWidth + 10
+                  ? 2
+                  : 1;
               final gap = 10.0;
               final width =
                   (constraints.maxWidth - gap * (columns - 1)) / columns;
@@ -354,7 +372,11 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
                 ('Sessions', '$sessions', Icons.fitness_center_rounded),
                 ('Repetitions', '$reps', Icons.repeat_rounded),
                 ('Active time', activeTime, Icons.timer_outlined),
-                ('Day streak', '$streak', Icons.local_fire_department_outlined),
+                (
+                  'Current streak',
+                  '$streak ${streak == 1 ? 'day' : 'days'}',
+                  Icons.local_fire_department_outlined,
+                ),
               ];
               return Wrap(
                 spacing: gap,
@@ -369,17 +391,84 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
               );
             },
           ),
-          const SizedBox(height: 7),
-          Text(
-            'This week',
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: KinfitColors.muted),
-          ),
+          const SizedBox(height: 12),
+          _weekSummary(context, weekStart, today, activeDays),
         ],
       );
     },
   );
+
+  Widget _weekSummary(
+    BuildContext context,
+    DateTime weekStart,
+    DateTime today,
+    Set<DateTime> activeDays,
+  ) {
+    const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    final week = List.generate(
+      weekdays.length,
+      (index) =>
+          DateTime(weekStart.year, weekStart.month, weekStart.day + index),
+    );
+    final workedOut = week.where(activeDays.contains).length;
+    final text = Theme.of(context).textTheme;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: KinfitColors.softSurface,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '$workedOut active ${workedOut == 1 ? 'day' : 'days'} this week',
+            style: text.titleMedium,
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final (index, date) in week.indexed)
+                Semantics(
+                  label:
+                      '${weekdays[index]}${date == today ? ', today' : ''}: '
+                      '${activeDays.contains(date) ? 'workout completed' : 'no workout'}',
+                  excludeSemantics: true,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: activeDays.contains(date)
+                          ? KinfitColors.green
+                          : KinfitColors.surface,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: date == today
+                            ? KinfitColors.green
+                            : KinfitColors.line,
+                      ),
+                    ),
+                    child: Text(
+                      weekdays[index],
+                      style: text.labelMedium?.copyWith(
+                        color: activeDays.contains(date)
+                            ? Colors.white
+                            : KinfitColors.ink,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 
   Widget _statCard(String label, String value, IconData icon) => Container(
     constraints: const BoxConstraints(minHeight: 116),
@@ -405,8 +494,6 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
         const SizedBox(height: 10),
         Text(
           value,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
             fontSize: 21,
             fontWeight: FontWeight.w800,
@@ -416,8 +503,6 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
         const SizedBox(height: 3),
         Text(
           label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
           style: Theme.of(
             context,
           ).textTheme.labelMedium?.copyWith(color: KinfitColors.muted),
@@ -457,9 +542,9 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
             children: [
               Text(
                 switch (_mode) {
-                  UserMode.general => 'GENERAL FITNESS',
-                  UserMode.supportive => 'SUPPORTED MOVEMENT',
-                  UserMode.ncd => 'ARTHRITIS TRACK',
+                  UserMode.general => 'General fitness',
+                  UserMode.supportive => 'Supported movement',
+                  UserMode.ncd => 'Arthritis support',
                 },
                 style: const TextStyle(
                   color: KinfitColors.lime,
@@ -471,9 +556,9 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
               const SizedBox(height: 4),
               Text(
                 switch (_mode) {
-                  UserMode.general => 'Your training space',
-                  UserMode.supportive => 'Comfort comes first',
-                  UserMode.ncd => 'Approved for access',
+                  UserMode.general => 'Movement and strength',
+                  UserMode.supportive => 'Gentle workouts',
+                  UserMode.ncd => 'Access approved',
                 },
                 style: TextStyle(
                   color: KinfitColors.isDark ? KinfitColors.ink : Colors.white,
@@ -642,12 +727,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
         ),
         child: Row(
           children: [
-            WorkoutNumber(
-              number: exercises.indexOf(exercise) + 1,
-              exerciseId: exercise.id,
-              size: 52,
-              semanticLabel: exercise.name,
-            ),
+            ExerciseArtwork(exerciseId: exercise.id, size: 56),
             const SizedBox(width: 13),
             Expanded(
               child: Column(
@@ -663,7 +743,8 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${exercise.focus}  ·  ${exercise.duration}',
+                    '${(exercises.indexOf(exercise) + 1).toString().padLeft(2, '0')}'
+                    ' · ${exercise.focus} · ${exercise.duration}',
                     style: TextStyle(color: KinfitColors.muted, fontSize: 12),
                   ),
                 ],

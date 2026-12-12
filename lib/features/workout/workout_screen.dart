@@ -23,9 +23,11 @@ class WorkoutScreen extends StatefulWidget {
     super.key,
     required this.exercise,
     required this.accountUid,
+    this.startWhenTracked = false,
   });
   final String accountUid;
   final Exercise exercise;
+  final bool startWhenTracked;
   @override
   State<WorkoutScreen> createState() => _WorkoutScreenState();
 }
@@ -54,6 +56,8 @@ class _WorkoutScreenState extends State<WorkoutScreen>
   MovementPhase? _spokenPhase;
   DateTime _lastSpoken = DateTime.fromMillisecondsSinceEpoch(0);
   String? _cameraError;
+  late bool _startWhenTracked;
+  bool get _hasTracking => (_pose?.confidence ?? 0) >= .55;
 
   @override
   void initState() {
@@ -67,12 +71,19 @@ class _WorkoutScreenState extends State<WorkoutScreen>
           ? MovementPhase.bottom
           : MovementPhase.waiting,
     );
+    _startWhenTracked = widget.startWhenTracked;
+    if (_startWhenTracked) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_openCamera());
+      });
+    }
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.inactive ||
-        state == AppLifecycleState.hidden ||
+    // The native camera permission dialog can make the app inactive.
+    // Release the camera when the app is actually hidden or backgrounded.
+    if (state == AppLifecycleState.hidden ||
         state == AppLifecycleState.paused) {
       _appForeground = false;
       _reopenCameraOnResume =
@@ -80,17 +91,19 @@ class _WorkoutScreenState extends State<WorkoutScreen>
       ++_cameraRequestId; // Invalidate an initialize operation still in flight.
       final camera = _camera;
       _camera = null;
-      if (mounted)
+      if (mounted) {
         setState(() {
           _cameraReady = false;
+          _pose = null;
           _loading = false;
           _paused = true;
           _timer?.cancel();
         });
+      }
       unawaited(_releaseCamera(camera));
     } else if (state == AppLifecycleState.resumed) {
       _appForeground = true;
-      if (_reopenCameraOnResume && _poseServiceReady && mounted) {
+      if (_reopenCameraOnResume && mounted) {
         _reopenCameraOnResume = false;
         unawaited(_openCamera());
       }
@@ -120,6 +133,7 @@ class _WorkoutScreenState extends State<WorkoutScreen>
     setState(() {
       _loading = true;
       _cameraError = null;
+      _pose = null;
     });
     CameraController? camera;
     try {
@@ -127,11 +141,12 @@ class _WorkoutScreenState extends State<WorkoutScreen>
       await _cameraDisposal;
       if (!mounted || !_appForeground || requestId != _cameraRequestId) return;
       final cameras = await availableCameras();
-      if (cameras.isEmpty)
+      if (cameras.isEmpty) {
         throw CameraException(
           'NoCamera',
           'No camera is available on this device.',
         );
+      }
       final selected =
           preferredCamera ??
           cameras.firstWhere(
@@ -158,6 +173,7 @@ class _WorkoutScreenState extends State<WorkoutScreen>
               _speakPhase(_movementUpdate!.phase);
             }
           });
+          _maybeStartSession();
           if (_running &&
               !_paused &&
               _movementUpdate?.repetitions != null &&
@@ -205,6 +221,7 @@ class _WorkoutScreenState extends State<WorkoutScreen>
         _cameraReady = true;
         _loading = false;
       });
+      _maybeStartSession();
     } on Object catch (error) {
       await _releaseCamera(camera);
       if (identical(_camera, camera)) _camera = null;
@@ -292,8 +309,9 @@ class _WorkoutScreenState extends State<WorkoutScreen>
       mirroredLandmark(_rule.c),
     );
     final candidates = [left, right].where((a) => a.$1 != null).toList();
-    if (candidates.isEmpty)
+    if (candidates.isEmpty) {
       return _movement.update(jointAngle: null, confidence: 0);
+    }
     final best = candidates.reduce((a, b) => a.$2 >= b.$2 ? a : b);
     final confidence = (frame.confidence + best.$2) / 2;
     return _movement.update(jointAngle: best.$1, confidence: confidence);
@@ -321,8 +339,15 @@ class _WorkoutScreenState extends State<WorkoutScreen>
     );
   }
 
+  void _maybeStartSession() {
+    if (_startWhenTracked && _cameraReady && _appForeground && _hasTracking) {
+      _startSession();
+    }
+  }
+
   void _startSession() {
-    if (_pose == null || _pose!.confidence < .55) return;
+    if (!_cameraReady || !_hasTracking || _running || _finishing) return;
+    _startWhenTracked = false;
     setState(() {
       _running = true;
       _paused = false;
@@ -417,11 +442,12 @@ class _WorkoutScreenState extends State<WorkoutScreen>
     final camera = _camera;
     _camera = null;
     await _releaseCamera(camera);
-    if (mounted)
+    if (mounted) {
       setState(() {
         _cameraReady = false;
         _running = false;
       });
+    }
     final repetitions = _movementUpdate?.repetitions ?? 0;
     await WorkoutHistory.save(
       widget.accountUid,
@@ -503,20 +529,23 @@ class _WorkoutScreenState extends State<WorkoutScreen>
     if (!_running) return 'Body in view. Tap start when you feel ready.';
     if (_paused) return 'Paused. Take your time.';
     final update = _movementUpdate;
-    if (update == null || update.tracking == TrackingState.unavailable)
+    if (update == null || update.tracking == TrackingState.unavailable) {
       return 'Tracking unavailable. Adjust your position.';
-    if (update.repetitions == 0 && update.phase == MovementPhase.waiting)
+    }
+    if (update.repetitions == 0 && update.phase == MovementPhase.waiting) {
       return widget.exercise.id == 'push-up'
           ? 'Extend your arms to find the starting position.'
           : _seatedMobility
           ? 'Return to the seated starting position.'
           : 'Find a comfortable standing position.';
-    if (update.phase == MovementPhase.bottom)
+    }
+    if (update.phase == MovementPhase.bottom) {
       return widget.exercise.id == 'push-up'
           ? 'Press back up slowly and with control.'
           : _seatedMobility
           ? 'Return slowly to the starting position.'
           : 'Now rise slowly and with control.';
+    }
     return 'Move at a steady, comfortable pace.';
   }
 
@@ -649,7 +678,9 @@ class _WorkoutScreenState extends State<WorkoutScreen>
     ),
     const SizedBox(height: 11),
     Text(
-      'The session timer starts only when you tap Start session.',
+      _startWhenTracked
+          ? 'The session starts when your movement is in view.'
+          : 'The session timer starts when you tap Start session.',
       textAlign: TextAlign.center,
       style: Theme.of(context).textTheme.bodyMedium,
     ),
@@ -783,12 +814,8 @@ class _WorkoutScreenState extends State<WorkoutScreen>
     const SizedBox(height: 17),
     if (!_running)
       PrimaryButton(
-        label: _pose != null && _pose!.confidence >= .55
-            ? 'Start session'
-            : 'Waiting for body tracking',
-        onPressed: _pose != null && _pose!.confidence >= .55
-            ? _startSession
-            : null,
+        label: _hasTracking ? 'Start session' : 'Waiting for body tracking',
+        onPressed: _hasTracking ? _startSession : null,
         icon: Icons.play_arrow_rounded,
       )
     else
@@ -905,11 +932,12 @@ class _WorkoutScreenState extends State<WorkoutScreen>
         await _openCamera(preferredCamera: next);
       }
     } on Object catch (error) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _loading = false;
           _cameraError = _cameraMessage(error);
         });
+      }
     }
   }
 

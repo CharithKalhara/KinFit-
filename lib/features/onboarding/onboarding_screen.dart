@@ -37,6 +37,7 @@ class StartGate extends StatelessWidget {
               width: 52,
               height: 52,
               fit: BoxFit.cover,
+              excludeFromSemantics: true,
             ),
           ),
           const SizedBox(width: 14),
@@ -107,7 +108,7 @@ class StartGate extends StatelessWidget {
                   const SizedBox(height: 16),
                   _choice(
                     context,
-                    illustration: 'assets/onboarding/movement.png',
+                    illustration: 'assets/onboarding/general-fitness-woman.png',
                     title: 'General fitness',
                     description: 'Everyday workouts and movement tracking.',
                     track: 'general',
@@ -115,7 +116,8 @@ class StartGate extends StatelessWidget {
                   const SizedBox(height: 12),
                   _choice(
                     context,
-                    illustration: 'assets/onboarding/pose-coaching.png',
+                    illustration:
+                        'assets/onboarding/arthritis-support-woman.png',
                     title: 'NCD / arthritis support',
                     description:
                         'Apply for gentle exercises. Access opens after an administrator reviews your documents.',
@@ -248,7 +250,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 const Spacer(),
                 if (_isIOS)
                   CupertinoButton(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
                     onPressed: _chooseMode,
                     child: const Text('Skip'),
                   )
@@ -273,7 +278,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           gradient: LinearGradient(
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
-                            colors: [KinfitColors.softSurface, KinfitColors.surface],
+                            colors: [
+                              KinfitColors.softSurface,
+                              KinfitColors.surface,
+                            ],
                           ),
                           borderRadius: BorderRadius.circular(_isIOS ? 36 : 60),
                           border: Border.all(color: KinfitColors.line),
@@ -306,10 +314,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       Text(
                         item.$2,
                         textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                          fontSize: _isIOS ? 32 : null,
-                          height: 1.12,
-                        ),
+                        style: Theme.of(context).textTheme.headlineMedium
+                            ?.copyWith(
+                              fontSize: _isIOS ? 32 : null,
+                              height: 1.12,
+                            ),
                       ),
                       const SizedBox(height: 14),
                       Text(
@@ -352,7 +361,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   onPressed: _next,
                   child: Text(
-                    _page == _items.length - 1 ? 'Choose your experience' : 'Continue',
+                    _page == _items.length - 1
+                        ? 'Choose your experience'
+                        : 'Continue',
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),

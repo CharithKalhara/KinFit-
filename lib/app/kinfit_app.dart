@@ -95,6 +95,9 @@ final _router = GoRouter(
         return WorkoutScreen(
           exercise: exercise,
           accountUid: accountAccess.user!.uid,
+          startWhenTracked:
+              state.uri.queryParameters['start'] == '1' &&
+              exercise.id != chairStandTestExercise.id,
         );
       },
     ),

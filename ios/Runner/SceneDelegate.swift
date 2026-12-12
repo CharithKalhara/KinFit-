@@ -32,14 +32,12 @@ class SceneDelegate: FlutterSceneDelegate {
 /// UITabBarController, and the window overlay stays above Flutter's render view.
 @MainActor
 private final class KinfitNativeTabBar: NSObject, UITabBarDelegate {
-  private weak var flutterViewController: FlutterViewController?
   private weak var window: UIWindow?
   private let tabBar = UITabBar()
   private let tabChannel: FlutterMethodChannel
   private let iconChannel: FlutterMethodChannel
 
   init(flutterViewController: FlutterViewController, window: UIWindow) {
-    self.flutterViewController = flutterViewController
     self.window = window
     tabChannel = FlutterMethodChannel(
       name: "lk.kinfit/native_tabs",
@@ -53,7 +51,6 @@ private final class KinfitNativeTabBar: NSObject, UITabBarDelegate {
   }
 
   func install() {
-    guard let flutterViewController else { return }
     guard let window else { return }
     let definitions: [(String, String, String)] = [
       ("Today", "house", "house.fill"),
@@ -84,9 +81,7 @@ private final class KinfitNativeTabBar: NSObject, UITabBarDelegate {
     tabBar.isHidden = true
     window.addSubview(tabBar)
 
-    // Keep Flutter's content above the tab bar row. The window safe area
-    // leaves the item row above the home indicator while the bar fills below.
-    flutterViewController.additionalSafeAreaInsets.bottom = 0
+    // The Flutter dashboard reserves space for this row above the home indicator.
     let tabBarTopConstraint = tabBar.topAnchor.constraint(
       equalTo: window.safeAreaLayoutGuide.bottomAnchor,
       constant: -49
@@ -98,8 +93,8 @@ private final class KinfitNativeTabBar: NSObject, UITabBarDelegate {
       tabBarTopConstraint,
     ])
 
-    tabChannel.setMethodCallHandler { [weak self] call, result in
-      guard let self else {
+    tabChannel.setMethodCallHandler { [weak self, weak window] call, result in
+      guard let self, let window else {
         result(FlutterError(code: "unavailable", message: nil, details: nil))
         return
       }
@@ -111,9 +106,6 @@ private final class KinfitNativeTabBar: NSObject, UITabBarDelegate {
           return
         }
         self.tabBar.isHidden = !visible
-        flutterViewController.additionalSafeAreaInsets.bottom = visible ? 49 : 0
-        flutterViewController.view.setNeedsLayout()
-        flutterViewController.view.layoutIfNeeded()
         if visible {
           window.bringSubviewToFront(self.tabBar)
         }

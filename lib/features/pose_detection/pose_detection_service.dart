@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:typed_data';
 
 import 'package:camera/camera.dart';
 import 'package:flutter/services.dart';
@@ -68,8 +67,9 @@ class PoseDetectionService {
     final task = _landmarker;
     if (task == null || _disposed) return;
     final nowUs = DateTime.now().microsecondsSinceEpoch;
-    if (nowUs - _lastFrameUs < 80000)
+    if (nowUs - _lastFrameUs < 80000) {
       return; // Cap inference input at 12.5 FPS.
+    }
     _lastFrameUs = nowUs;
     final timestamp = _clock.elapsedMilliseconds;
     _lastTimestamp = timestamp > _lastTimestamp
@@ -194,8 +194,9 @@ class PoseDetectionService {
       return out;
     }
     if (image.format.group != ImageFormatGroup.yuv420 ||
-        image.planes.length < 3)
+        image.planes.length < 3) {
       return null;
+    }
     final yPlane = image.planes[0],
         uPlane = image.planes[1],
         vPlane = image.planes[2];
@@ -208,8 +209,9 @@ class PoseDetectionService {
         final vp = uvY * vPlane.bytesPerRow + uvX * (vPlane.bytesPerPixel ?? 1);
         if (yp >= yPlane.bytes.length ||
             up >= uPlane.bytes.length ||
-            vp >= vPlane.bytes.length)
+            vp >= vPlane.bytes.length) {
           return null;
+        }
         final yy = yPlane.bytes[yp].toDouble();
         final u = uPlane.bytes[up].toDouble() - 128;
         final v = vPlane.bytes[vp].toDouble() - 128;
