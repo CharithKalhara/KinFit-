@@ -7,31 +7,31 @@ import 'app_settings.dart';
 abstract final class KinfitColors {
   static bool get isDark => appSettings.oledDarkMode;
   static Color get ink =>
-      isDark ? const Color(0xFFF5F5F5) : const Color(0xFF191919);
+      isDark ? const Color(0xFFF5F5F5) : const Color(0xFF202020);
   static Color get muted =>
-      isDark ? const Color(0xFFACACAC) : const Color(0xFF605953);
+      isDark ? const Color(0xFFACACAC) : const Color(0xFF525252);
   static Color get canvas =>
-      isDark ? const Color(0xFF000000) : const Color(0xFFFFF7F1);
-  static const primary = Color(0xFFBA3800);
-  static const brandOrange = Color(0xFFF85606);
-  static const onBrandOrange = Color(0xFF191919);
-  static const header = Color(0xFFA63100);
-  static const trackingLine = Color(0xFFFFB37B);
-  static const trackingReady = brandOrange;
-  static Color get accent => isDark ? const Color(0xFFFF985E) : primary;
-  static const headerHighlight = Color(0xFFFFD4B8);
+      isDark ? const Color(0xFF000000) : const Color(0xFFF8F8F8);
+  static const primary = Color(0xFFBA0020);
+  static const brandInk = Color(0xFF202020);
+  static const onPrimary = Colors.white;
+  static const brandTint = Color(0xFFFFEBEF);
+  static const header = Color(0xFF820017);
+  static const trackingLine = Color(0xFFFFD96D);
+  static const trackingReady = Color(0xFFAEDFFF);
+  static Color get accent => isDark ? const Color(0xFFFF8197) : primary;
+  static const headerHighlight = Color(0xFFFFD96D);
   static Color get line =>
-      isDark ? const Color(0xFF282828) : const Color(0xFFF0E1D7);
+      isDark ? const Color(0xFF282828) : const Color(0xFFEADDE0);
   static Color get surface => isDark ? const Color(0xFF101010) : Colors.white;
   static Color get raisedSurface =>
-      isDark ? const Color(0xFF191919) : Colors.white;
-  static Color get softSurface =>
-      isDark ? const Color(0xFF261B16) : const Color(0xFFFFEBDD);
-  static Color get softOrange =>
-      isDark ? const Color(0xFF241A10) : const Color(0xFFFFF1EB);
+      isDark ? const Color(0xFF202020) : Colors.white;
+  static Color get softSurface => isDark ? const Color(0xFF2A181C) : brandTint;
+  static Color get errorSurface =>
+      isDark ? const Color(0xFF301820) : const Color(0xFFFDECEF);
   static Color get alertSurface =>
       isDark ? const Color(0xFF2B2115) : const Color(0xFFFFF5E9);
-  static const orange = Color(0xFFF4A261);
+  static const trackingWaiting = Color(0xFFFFD96D);
 }
 
 final _isIOS = defaultTargetPlatform == TargetPlatform.iOS;
@@ -73,12 +73,14 @@ ThemeData get kinfitTheme => ThemeData(
   ),
   scaffoldBackgroundColor: KinfitColors.canvas,
   colorScheme: ColorScheme.fromSeed(
-    seedColor: KinfitColors.brandOrange,
+    seedColor: KinfitColors.primary,
     primary: KinfitColors.primary,
     brightness: KinfitColors.isDark ? Brightness.dark : Brightness.light,
     surface: KinfitColors.surface,
     onSurface: KinfitColors.ink,
-    error: const Color(0xFFB84237),
+    error: KinfitColors.isDark
+        ? const Color(0xFFFFABB5)
+        : const Color(0xFF8B1734),
   ),
   textTheme: TextTheme(
     headlineMedium: TextStyle(
@@ -141,7 +143,7 @@ ThemeData get kinfitTheme => ThemeData(
   navigationBarTheme: NavigationBarThemeData(
     height: 72,
     backgroundColor: KinfitColors.surface,
-    indicatorColor: KinfitColors.brandOrange.withValues(alpha: .13),
+    indicatorColor: KinfitColors.primary.withValues(alpha: .13),
     indicatorShape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(17),
     ),
@@ -163,8 +165,8 @@ ThemeData get kinfitTheme => ThemeData(
   ),
   filledButtonTheme: FilledButtonThemeData(
     style: FilledButton.styleFrom(
-      backgroundColor: KinfitColors.brandOrange,
-      foregroundColor: KinfitColors.onBrandOrange,
+      backgroundColor: KinfitColors.primary,
+      foregroundColor: KinfitColors.onPrimary,
       minimumSize: const Size(44, 52),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(

@@ -167,7 +167,7 @@ class _HealthCheckScreenState extends State<HealthCheckScreen> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: KinfitColors.softOrange,
+                color: KinfitColors.errorSurface,
                 borderRadius: BorderRadius.circular(15),
               ),
               child: Text(

@@ -420,7 +420,10 @@ class _AccountAccessScreenState extends State<AccountAccessScreen> {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const KinfitIcon(Icons.info_outline_rounded, color: KinfitColors.primary),
+        const KinfitIcon(
+          Icons.info_outline_rounded,
+          color: KinfitColors.primary,
+        ),
         const SizedBox(width: 10),
         Expanded(
           child: Text(
@@ -527,7 +530,7 @@ class _AccountAccessScreenState extends State<AccountAccessScreen> {
   Widget _messageCard(String message, {required bool isError}) => Container(
     padding: const EdgeInsets.all(13),
     decoration: BoxDecoration(
-      color: isError ? KinfitColors.softOrange : KinfitColors.softSurface,
+      color: isError ? KinfitColors.errorSurface : KinfitColors.softSurface,
       borderRadius: BorderRadius.circular(14),
     ),
     child: Text(

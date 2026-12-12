@@ -163,7 +163,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
             Text(
               'KinFit',
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                color: KinfitColors.onBrandOrange,
+                color: KinfitColors.brandInk,
                 fontSize: 18,
                 letterSpacing: -.35,
               ),
@@ -186,7 +186,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
               onPressed: () => context.push('/profile'),
               icon: CircleAvatar(
                 radius: 17,
-                backgroundColor: const Color(0xFFFFEBDD),
+                backgroundColor: KinfitColors.brandTint,
                 child: const KinfitIcon(
                   Icons.person_outline,
                   color: KinfitColors.primary,

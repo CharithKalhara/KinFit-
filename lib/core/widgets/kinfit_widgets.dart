@@ -114,10 +114,10 @@ class PrimaryButton extends StatelessWidget {
         width: double.infinity,
         child: CupertinoButton(
           onPressed: onPressed,
-          color: KinfitColors.brandOrange,
+          color: KinfitColors.primary,
           foregroundColor: onPressed == null
               ? KinfitColors.muted
-              : KinfitColors.onBrandOrange,
+              : KinfitColors.onPrimary,
           minimumSize: const Size(44, 54),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           borderRadius: BorderRadius.circular(15),

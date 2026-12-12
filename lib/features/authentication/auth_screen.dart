@@ -339,7 +339,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     child: Text(
                       'KinFit',
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: KinfitColors.onBrandOrange,
+                        color: KinfitColors.brandInk,
                       ),
                     ),
                   ),
@@ -650,7 +650,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   'KinFit',
                   textAlign: TextAlign.center,
                   style: textTheme.headlineMedium?.copyWith(
-                    color: KinfitColors.onBrandOrange,
+                    color: KinfitColors.brandInk,
                     fontSize: 36,
                   ),
                 ),
@@ -742,10 +742,10 @@ class _AuthScreenState extends State<AuthScreen> {
                   CupertinoButton(
                     minimumSize: const Size(44, 52),
                     borderRadius: BorderRadius.circular(14),
-                    color: KinfitColors.brandOrange,
+                    color: KinfitColors.primary,
                     foregroundColor: _loading
                         ? KinfitColors.muted
-                        : KinfitColors.onBrandOrange,
+                        : KinfitColors.onPrimary,
                     onPressed: _loading ? null : _submit,
                     child: _loading
                         ? Semantics(
